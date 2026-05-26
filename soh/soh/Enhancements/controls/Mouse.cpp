@@ -92,10 +92,26 @@ void Mouse_UpdateQuickspinCount() {
     }
 }
 
+/**
+ * @brief This function is trying to detect a quickspin input gesture using the mouse.
+ *
+ *        In Ship of Harkinian, “quickspin” refers to the fast circular stick movement 
+ *        that triggers Link’s spin attack without charging it.
+ *
+ * @param should      - Output boolean pointer. Set to true if a valid quickspin gesture is detected, otherwise false.                         
+ * @param iter2       - Pointer to a buffer used to store processed directional samples derived from mouse movement angles.                       
+ * @param sp3c        - Pointer to a buffer containing angular direction history used for rotational consistency checks.
+ *                           
+ * @return true       - if a valid quickspin gesture is detected, false otherwise. 
+ */
+
 bool Mouse_HandleQuickspin(bool* should, s8* iter2, s8* sp3C) {
     s8 temp1;
-    s8 temp2;
+    s8 temp2; 
     s32 i;
+    return *should = false; // Disable quickspin for mouse for now, as it is currently too inconsistent to be reliably used. This will be re-evaluated in the future when we have a better understanding of the mouse input data and how to process it effectively.
+  
+    
     if (!MOUSE_ENABLED) {
         return *should = false;
     }
