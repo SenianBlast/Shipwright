@@ -92,6 +92,16 @@ void Mouse_UpdateQuickspinCount() {
     }
 }
 
+bool MyQuickspinButtonPressed() {
+    // This function checks if the quickspin button is currently pressed.
+    // Checks if L button is held
+    if (gPlayState != NULL) {
+        Input* input = &gPlayState->state.input[0];
+        return (input->cur.button & BTN_L) != 0;
+    }
+    return false;
+}
+
 /**
  * @brief This function is trying to detect a quickspin input gesture using the mouse.
  *
@@ -106,40 +116,11 @@ void Mouse_UpdateQuickspinCount() {
  */
 
 bool Mouse_HandleQuickspin(bool* should, s8* iter2, s8* sp3C) {
-    s8 temp1;
-    s8 temp2; 
-    s32 i;
-    return *should = false; // Disable quickspin for mouse for now, as it is currently too inconsistent to be reliably used. This will be re-evaluated in the future when we have a better understanding of the mouse input data and how to process it effectively.
-  
-    
-    if (!MOUSE_ENABLED) {
-        return *should = false;
+    if (MyQuickspinButtonPressed()) {
+        return *should = true;
     }
 
-    for (i = 0; i < 4; i++, iter2++) {
-        // Calculating angles as per z_lib.c:func_80077D10()
-        s32 relY = mouseQuickspinY[i + 1] - mouseQuickspinY[i];
-        s32 relX = mouseQuickspinX[i + 1] - mouseQuickspinX[i];
-        s16 aTan = Math_Atan2S((f32)relY, (f32)-relX);
-        iterMouse = (u16)(aTan + 0x2000) >> 9; // See z_player.c:Player_ProcessControlStick()
-        if ((*iter2 = iterMouse) < 0) {
-            return *should = false;
-        }
-        *iter2 *= 2;
-    }
-    temp1 = sp3C[0] - sp3C[1];
-    if (ABS(temp1) < 10) {
-        return *should = false;
-    }
-    iter2 = &sp3C[1];
-    for (i = 1; i < 3; i++, iter2++) {
-        temp2 = *iter2 - *(iter2 + 1);
-        if ((ABS(temp2) < 10) || (temp2 * temp1 < 0)) {
-            return *should = false;
-        }
-    }
-
-    return *should = true;
+    return *should = false;
 }
 
 // Hook handlers

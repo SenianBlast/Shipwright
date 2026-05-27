@@ -2341,9 +2341,9 @@ void Player_InitItemAction(PlayState* play, Player* this, s8 itemAction) {
 
     Player_SetModelGroup(this, this->modelGroup);
 }
-
+ 
 void func_80833A20(Player* this, s32 newMeleeWeaponState) {
-    u16 itemSfx;
+    u16 itemSfx; 
     u16 voiceSfx;
 
     if (this->meleeWeaponState == 0) {
@@ -4290,8 +4290,9 @@ s32 Player_CanSpinAttack(Player* this) {
 
     iter = &this->controlStickSpinAngles[0];
     iter2 = &sp3C[0];
-
-    if (GameInteractor_Should(VB_SHOULD_QUICKSPIN, false, iter2, sp3C)) {
+    
+    /*This is probably a mod hook or enhancement added by Ship of Harkinian. It likely asks "Should we force/allow a quick spin attack?"*/
+    if (GameInteractor_Should(VB_SHOULD_QUICKSPIN, false, iter2, sp3C)) { 
         return true;
     }
 
@@ -8115,11 +8116,11 @@ void func_8084029C(Player* this, f32 arg1) {
 void Player_Action_80840450(Player* this, PlayState* play) {
     f32 speedTarget;
     s16 yawTarget;
-    s32 temp1;
+    s32 temp1; 
     u32 temp2;
     s16 temp3;
     s32 temp4;
-
+    
     if (this->stateFlags3 & PLAYER_STATE3_FINISHED_ATTACKING) {
         if (Player_GetMeleeWeaponHeld(this)) {
             this->stateFlags2 |= PLAYER_STATE2_DISABLE_ROTATION_Z_TARGET | PLAYER_STATE2_DISABLE_ROTATION_ALWAYS;
@@ -8140,7 +8141,7 @@ void Player_Action_80840450(Player* this, PlayState* play) {
         func_808401B0(play, this);
     }
 
-    Player_DecelerateToZero(this);
+    Player_DecelerateToZero(this); 
 
     if (!Player_TryActionHandlerList(play, this, sActionHandlerList1, true)) {
         if (!Player_UpdateHostileLockOn(this) &&
@@ -8568,7 +8569,7 @@ s32 func_80841458(Player* this, f32* arg1, s16* arg2, PlayState* play) {
 }
 
 void Player_Action_808414F8(Player* this, PlayState* play) {
-    f32 speedTarget;
+    f32 speedTarget; 
     s16 yawTarget;
     s32 sp2C;
 
@@ -8628,7 +8629,7 @@ void Player_Action_8084170C(Player* this, PlayState* play) {
             if (func_8083FD78(this, &speedTarget, &yawTarget, play) > 0) {
                 func_8083C858(this, play);
             } else if ((speedTarget != 0.0f) || (sp34 != 0)) {
-                func_808416C0(this, play);
+                func_808416C0(this, play); 
             }
         }
     }
