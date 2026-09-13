@@ -3676,14 +3676,14 @@ void Player_UpdateShapeYaw(Player* this, PlayState* play) {
         if ((this->focusActor != NULL) &&
             ((play->actorCtx.targetCtx.unk_4B != 0) || (this->actor.category != ACTORCAT_PLAYER))) {
             Math_ScaledStepToS(&this->actor.shape.rot.y,
-                               Math_Vec3f_Yaw(&this->actor.world.pos, &this->focusActor->focus.pos), 4000);
+                               Math_Vec3f_Yaw(&this->actor.world.pos, &this->focusActor->focus.pos), 4000);// Rotate to face the current lock-on target
         } else if ((this->stateFlags1 & PLAYER_STATE1_PARALLEL) &&
                    !(this->stateFlags2 &
                      (PLAYER_STATE2_DISABLE_ROTATION_Z_TARGET | PLAYER_STATE2_DISABLE_ROTATION_ALWAYS))) {
-            Math_ScaledStepToS(&this->actor.shape.rot.y, this->parallelYaw, 4000);
+            Math_ScaledStepToS(&this->actor.shape.rot.y, this->parallelYaw, 4000);// Rotate to face the current Parallel angle
         }
     } else if (!(this->stateFlags2 & PLAYER_STATE2_DISABLE_ROTATION_ALWAYS)) {
-        Math_ScaledStepToS(&this->actor.shape.rot.y, this->yaw, 2000);
+        Math_ScaledStepToS(&this->actor.shape.rot.y, this->yaw, 2000);// Rotate to face the current direction
     }
 
     this->unk_87C = this->actor.shape.rot.y - previousYaw;
@@ -3784,16 +3784,16 @@ void Player_UpdateZTargeting(Player* this, PlayState* play) {
     s32 usingHoldTargeting;
     s32 isTalking;
 
-    if (!zButtonHeld) {
+    if (!zButtonHeld) {// If Z is not held, then the player is no longer forced to release lock-on.
         this->stateFlags1 &= ~PLAYER_STATE1_LOCK_ON_FORCED_TO_RELEASE;
     }
 
-    if ((play->csCtx.state != CS_STATE_IDLE) || (this->csAction != 0) ||
+    if ((play->csCtx.state != CS_STATE_IDLE) || (this->csAction != 0) ||// If a cutscene is playing, or if the player is dead, or if the player is in a cutscene, or if the player is flying with the hookshot
         (this->stateFlags1 & (PLAYER_STATE1_DEAD | PLAYER_STATE1_IN_CUTSCENE)) ||
         (this->stateFlags3 & PLAYER_STATE3_FLYING_WITH_HOOKSHOT)) {
         // Don't allow Z-Targeting in various states
         this->zTargetActiveTimer = 0;
-    } else if (zButtonHeld || (this->stateFlags2 & PLAYER_STATE2_LOCK_ON_WITH_SWITCH) ||
+    } else if (zButtonHeld || (this->stateFlags2 & PLAYER_STATE2_LOCK_ON_WITH_SWITCH) ||// If Z is held, or if the player is switching lock-on targets, or if there is an auto lock-on actor
                (this->autoLockOnActor != NULL)) {
         // While a lock-on is active, decrement the timer and hold it at 5.
         // Values under 5 indicate a lock-on has ended and will make the reticle release.
@@ -3801,20 +3801,20 @@ void Player_UpdateZTargeting(Player* this, PlayState* play) {
         //
         // `zButtonHeld` will also be true for Parallel. This is necessary because the timer
         // needs to be non-zero for `Player_SetParallel` to be able to run below.
-        if (this->zTargetActiveTimer <= 5) {
-            this->zTargetActiveTimer = 5;
-        } else {
+        if (this->zTargetActiveTimer <= 5) {// If the timer is 5 or less, hold it at 5.
+            this->zTargetActiveTimer = 5;// Hold the timer at 5 while a lock-on is active
+        } else {// If the timer is greater than 5, decrement it.
             this->zTargetActiveTimer--;
         }
     } else if (this->stateFlags1 & PLAYER_STATE1_PARALLEL) {
         // If the above code block which checks `zButtonHeld` is not taken, that means Z has been released.
         // In that case, setting `zTargetActiveTimer` to 0 will stop Parallel if it is currently active.
         this->zTargetActiveTimer = 0;
-    } else if (this->zTargetActiveTimer != 0) {
+    } else if (this->zTargetActiveTimer != 0) {// If the timer is non-zero, decrement it.
         this->zTargetActiveTimer--;
     }
 
-    if (this->zTargetActiveTimer >= 6) {
+    if (this->zTargetActiveTimer >= 6) {// If the timer is 6 or greater, ignore leash distance for lock-on.
         // When a lock-on is started, `zTargetActiveTimer` will be set to 15 and then immediately start decrementing
         // down to 5. During this 10 frame period, set `ignoreLeash` so that the lock-on will temporarily
         // have an infinite leash distance.
@@ -3822,17 +3822,17 @@ void Player_UpdateZTargeting(Player* this, PlayState* play) {
         ignoreLeash = true;
     }
 
-    isTalking = Player_IsTalking(play);
+    isTalking = Player_IsTalking(play);// If the player is talking, ignore leash distance for lock-on.
 
-    if (isTalking || (this->zTargetActiveTimer != 0) ||
+    if (isTalking || (this->zTargetActiveTimer != 0) ||// If the player is talking, or if the timer is non-zero, or if the player is charging a spin attack or has thrown a boomerang
         (this->stateFlags1 & (PLAYER_STATE1_CHARGING_SPIN_ATTACK | PLAYER_STATE1_BOOMERANG_THROWN))) {
-        if (!isTalking) {
+        if (!isTalking) {// If the player is not talking, check if Z-Targeting should be started or switched to a new target.
             if (!(this->stateFlags1 & PLAYER_STATE1_BOOMERANG_THROWN) &&
                 ((this->heldItemAction != PLAYER_IA_FISHING_POLE) || (this->unk_860 == 0)) &&
                 GameInteractor_Should(VB_TOGGLE_Z_TARGET_SWITCH_DIRECTION,
                                       CHECK_BTN_ALL(sControlInput->press.button, BTN_Z))) {
 
-                if (this->actor.category == ACTORCAT_PLAYER) {
+                if (this->actor.category == ACTORCAT_PLAYER) {// If the player is not Dark Link, then the next lock-on actor will be the actor Navi is hovering over.
                     // The next lock-on actor defaults to the actor Navi is hovering over.
                     // This may change to the arrow hover actor below.
                     nextLockOnActor = play->actorCtx.targetCtx.arrowPointedActor;
@@ -3881,7 +3881,7 @@ void Player_UpdateZTargeting(Player* this, PlayState* play) {
                 }
             }
 
-            if (this->focusActor != NULL) {
+            if (this->focusActor != NULL) {// If there is a current lock-on actor, check if it should be released.
                 if ((this->actor.category == ACTORCAT_PLAYER) && (this->focusActor != this->autoLockOnActor) &&
                     func_8002F0C8(this->focusActor, this, ignoreLeash)) {
                     Player_ReleaseLockOn(this);
@@ -3889,7 +3889,7 @@ void Player_UpdateZTargeting(Player* this, PlayState* play) {
                 } else if (this->focusActor != NULL) {
                     this->focusActor->targetPriority = 40;
                 }
-            } else if (this->autoLockOnActor != NULL) {
+            } else if (this->autoLockOnActor != NULL) {// If there is no current lock-on actor, check if there is an auto lock-on actor to set as the new lock-on.
                 // Because of the previous if condition above, `autoLockOnActor` does not take precedence
                 // over `focusActor` if it already exists.
                 // However, `autoLockOnActor` is expected to be set with `Player_SetAutoLockOnActor`
@@ -3898,7 +3898,7 @@ void Player_UpdateZTargeting(Player* this, PlayState* play) {
             }
         }
 
-        if (this->focusActor != NULL) {
+        if (this->focusActor != NULL) {// If there is a current lock-on actor, check if it is friendly to set `PLAYER_STATE1_FRIENDLY_ACTOR_FOCUS`.
             this->stateFlags1 &= ~(PLAYER_STATE1_FRIENDLY_ACTOR_FOCUS | PLAYER_STATE1_PARALLEL);
 
             // Check if an actor is not hostile, aka "friendly", to set `PLAYER_STATE1_FRIENDLY_ACTOR_FOCUS`.
@@ -3958,17 +3958,17 @@ s32 Player_CalcSpeedAndYawFromControlStick(PlayState* play, Player* this, f32* o
     f32 speedCap;
 
     if ((this->unk_6AD != 0) || (play->transitionTrigger == TRANS_TRIGGER_START) ||
-        (this->stateFlags1 & PLAYER_STATE1_LOADING)) {
+        (this->stateFlags1 & PLAYER_STATE1_LOADING)) { // If Player is in a state where he cannot move, return zero speed and the current shape yaw.
         *outSpeedTarget = 0.0f;
         *outYawTarget = this->actor.shape.rot.y;
-    } else {
+    } else {// If Player is in a state where he can move, calculate speed and yaw based on control stick input.
         *outSpeedTarget = sControlStickMagnitude;
         *outYawTarget = sControlStickAngle;
 
         // The value of `speedMode` is never actually used. It only toggles this condition.
         // See the definition of `SPEED_MODE_LINEAR` and `SPEED_MODE_CURVED` for more information.
         if (speedMode != SPEED_MODE_LINEAR) {
-            *outSpeedTarget -= 20.0f;
+            *outSpeedTarget -= 20.0f;// Subtract 20 from the control stick magnitude to create a deadzone for the curved mode
 
             if (*outSpeedTarget < 0.0f) {
                 // If control stick magnitude is below 20, return zero speed.
@@ -3985,18 +3985,18 @@ s32 Player_CalcSpeedAndYawFromControlStick(PlayState* play, Player* this, f32* o
             *outSpeedTarget *= 0.8f;
         }
 
-        if (sControlStickMagnitude != 0.0f) {
+        if (sControlStickMagnitude != 0.0f) {// If the control stick has any magnitude, return true to indicate that Player is moving.  
             sinFloorPitch = Math_SinS(this->floorPitch);
             speedCap = this->unk_880;
             floorPitchInfluence = CLAMP(sinFloorPitch, 0.0f, 0.6f);
 
-            if (this->unk_6C4 != 0.0f) {
+            if (this->unk_6C4 != 0.0f) {// If Player is on a slope, reduce the speed cap based on the slope angle.
                 speedCap -= this->unk_6C4 * 0.008f;
                 speedCap = CLAMP_MIN(speedCap, 2.0f);
             }
 
-            *outSpeedTarget = (*outSpeedTarget * 0.14f) - (8.0f * floorPitchInfluence * floorPitchInfluence);
-            *outSpeedTarget = CLAMP(*outSpeedTarget, 0.0f, speedCap);
+            *outSpeedTarget = (*outSpeedTarget * 0.14f) - (8.0f * floorPitchInfluence * floorPitchInfluence);// Apply a speed penalty based on the slope angle, with a maximum penalty of 8.0f at a 90 degree slope.
+            *outSpeedTarget = CLAMP(*outSpeedTarget, 0.0f, speedCap);// Clamp the speed to be no less than 0.0f and no more than the speed cap.
 
             return true;
         }
@@ -4030,21 +4030,21 @@ s32 Player_DecelerateToZero(Player* this) {
  */
 s32 Player_GetMovementSpeedAndYaw(Player* this, f32* outSpeedTarget, s16* outYawTarget, f32 speedMode,
                                   PlayState* play) {
-    if (!Player_CalcSpeedAndYawFromControlStick(play, this, outSpeedTarget, outYawTarget, speedMode)) {
+    if (!Player_CalcSpeedAndYawFromControlStick(play, this, outSpeedTarget, outYawTarget, speedMode)) {// If the control stick has no magnitude, return the current shape yaw as the target yaw.
         *outYawTarget = this->actor.shape.rot.y;
 
-        if (this->focusActor != NULL) {
+        if (this->focusActor != NULL) {// If Player is locked onto an actor, return the yaw to face the actor as the target yaw.
             if ((play->actorCtx.targetCtx.unk_4B != 0) &&
                 !(this->stateFlags2 & PLAYER_STATE2_DISABLE_ROTATION_ALWAYS)) {
                 *outYawTarget = Math_Vec3f_Yaw(&this->actor.world.pos, &this->focusActor->focus.pos);
                 return false;
             }
-        } else if (Player_FriendlyLockOnOrParallel(this)) {
+        } else if (Player_FriendlyLockOnOrParallel(this)) {//
             *outYawTarget = this->parallelYaw;
         }
 
         return false;
-    } else {
+    } else {// If the control stick has magnitude, return the control stick angle as the target yaw.
         *outYawTarget += Camera_GetInputDirYaw(GET_ACTIVE_CAM(play));
         return true;
     }
