@@ -3142,11 +3142,12 @@ s32 func_80835588(Player* this, PlayState* play) {
 void Player_SetParallel(Player* this) {
     this->stateFlags1 |= PLAYER_STATE1_PARALLEL;
 
-    if (!(this->skelAnime.movementFlags & 0x80) && (this->actor.bgCheckFlags & 0x200) &&
-        (sShapeYawToTouchedWall < 0x2000)) {
-        // snap to the wall
-        this->yaw = this->actor.shape.rot.y = this->actor.wallYaw + 0x8000;
-    }
+    // This lines of code were commented out so to prevent wall snapping when player enters Parallel Z targeting
+    // if (!(this->skelAnime.movementFlags & 0x80) && (this->actor.bgCheckFlags & 0x200) &&
+    //     (sShapeYawToTouchedWall < 0x2000)) {
+    //     // snap to the wall
+    //     this->yaw = this->actor.shape.rot.y = this->actor.wallYaw + 0x8000;
+    // }
 
     this->parallelYaw = this->actor.shape.rot.y;
 }
@@ -3672,7 +3673,7 @@ s32 Player_SetupWaitForPutAway(PlayState* play, Player* this, AfterPutAwayFunc a
 void Player_UpdateShapeYaw(Player* this, PlayState* play) {
     s16 previousYaw = this->actor.shape.rot.y;
 
-    if (!(this->stateFlags2 & (PLAYER_STATE2_DISABLE_ROTATION_Z_TARGET | PLAYER_STATE2_DISABLE_ROTATION_ALWAYS))) {
+    /*if (!(this->stateFlags2 & (PLAYER_STATE2_DISABLE_ROTATION_Z_TARGET | PLAYER_STATE2_DISABLE_ROTATION_ALWAYS))) {
         if ((this->focusActor != NULL) &&
             ((play->actorCtx.targetCtx.unk_4B != 0) || (this->actor.category != ACTORCAT_PLAYER))) {
             Math_ScaledStepToS(&this->actor.shape.rot.y,
@@ -3680,10 +3681,28 @@ void Player_UpdateShapeYaw(Player* this, PlayState* play) {
         } else if ((this->stateFlags1 & PLAYER_STATE1_PARALLEL) &&
                    !(this->stateFlags2 &
                      (PLAYER_STATE2_DISABLE_ROTATION_Z_TARGET | PLAYER_STATE2_DISABLE_ROTATION_ALWAYS))) {
-            Math_ScaledStepToS(&this->actor.shape.rot.y, this->parallelYaw, 4000);// Rotate to face the current Parallel angle
+            s16 parallelYaw = this->parallelYaw;
+
+            if (CHECK_BTN_ALL(sControlInput->cur.button, BTN_Z)) {
+                parallelYaw = Camera_GetCamDirYaw(GET_ACTIVE_CAM(play));
+            }
+
+            //Math_ScaledStepToS(&this->actor.shape.rot.y, parallelYaw, 21000);// Rotate to face the current Parallel angle
+            this->actor.shape.rot.y = parallelYaw;
         }
-    } else if (!(this->stateFlags2 & PLAYER_STATE2_DISABLE_ROTATION_ALWAYS)) {
-        Math_ScaledStepToS(&this->actor.shape.rot.y, this->yaw, 2000);// Rotate to face the current direction
+    }*/
+    if(this->stateFlags1 & PLAYER_STATE1_PARALLEL){
+        s16 parallelYaw = this->parallelYaw;
+
+            if (CHECK_BTN_ALL(sControlInput->cur.button, BTN_Z)) {
+                parallelYaw = Camera_GetCamDirYaw(GET_ACTIVE_CAM(play));
+            }
+
+            //Math_ScaledStepToS(&this->actor.shape.rot.y, parallelYaw, 21000);// Rotate to face the current Parallel angle
+            this->actor.shape.rot.y = parallelYaw;
+    }
+    else if (!(this->stateFlags2 & PLAYER_STATE2_DISABLE_ROTATION_ALWAYS)) {
+        Math_ScaledStepToS(&this->actor.shape.rot.y, this->yaw, 21000);// Rotate to face the current direction
     }
 
     this->unk_87C = this->actor.shape.rot.y - previousYaw;
@@ -3779,6 +3798,7 @@ s32 func_80836AB8(Player* this, s32 arg1) {
 void Player_UpdateZTargeting(Player* this, PlayState* play) {
     s32 ignoreLeash = false;
     s32 zButtonHeld = CHECK_BTN_ALL(sControlInput->cur.button, BTN_Z);
+    //s32 aimButttonHeld = CHECK_BTN_ALL(sControlInput->cur.button, BTN_CUSTOM_MODIFIER2); // button for free aiming
     Actor* nextLockOnActor;
     s32 pad;
     s32 usingHoldTargeting;
@@ -3852,7 +3872,7 @@ void Player_UpdateZTargeting(Player* this, PlayState* play) {
                     // Navi hovers over the current lock-on actor, so `nextLockOnActor` and `focusActor`
                     // will be the same if already locked on.
                     // In this case, `nextLockOnActor` will be the arrow hover actor instead.
-                    if ((nextLockOnActor == this->focusActor) && (this->actor.category == ACTORCAT_PLAYER)) {
+                    /*if ((nextLockOnActor == this->focusActor) && (this->actor.category == ACTORCAT_PLAYER)) {
                         nextLockOnActor = play->actorCtx.targetCtx.unk_94;
                     }
 
@@ -3872,7 +3892,8 @@ void Player_UpdateZTargeting(Player* this, PlayState* play) {
                         }
                     }
 
-                    this->stateFlags1 &= ~PLAYER_STATE1_LOCK_ON_FORCED_TO_RELEASE;
+                    this->stateFlags1 &= ~PLAYER_STATE1_LOCK_ON_FORCED_TO_RELEASE;*/
+                    Player_SetParallel(this);
                 } else {
                     // Lock-on was not started above. Set Parallel Mode.
                     if (!(this->stateFlags1 & (PLAYER_STATE1_PARALLEL | PLAYER_STATE1_LOCK_ON_FORCED_TO_RELEASE))) {
@@ -11583,7 +11604,7 @@ void Player_UpdateCamAndSeqModes(PlayState* play, Player* this) {
                 } else if (this->stateFlags1 & PLAYER_STATE1_CLIMBING_LADDER) {
                     camMode = CAM_MODE_CLIMBZ;
                 } else {
-                    camMode = CAM_MODE_TARGET;
+                    camMode = CAM_MODE_NORMAL;
                 }
             } else if (this->stateFlags1 & (PLAYER_STATE1_JUMPING | PLAYER_STATE1_CLIMBING_LADDER)) {
                 if ((Player_Action_80845668 == this->actionFunc) ||
