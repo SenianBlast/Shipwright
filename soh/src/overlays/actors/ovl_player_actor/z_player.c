@@ -3682,18 +3682,11 @@ void Player_UpdateShapeYaw(Player* this, PlayState* play) {
         } else if ((this->stateFlags1 & PLAYER_STATE1_PARALLEL) &&
                    !(this->stateFlags2 &
                      (PLAYER_STATE2_DISABLE_ROTATION_Z_TARGET | PLAYER_STATE2_DISABLE_ROTATION_ALWAYS))) {
-            s16 parallelYaw = this->parallelYaw;
-
-            if (CHECK_BTN_ALL(sControlInput->cur.button, BTN_Z)) {
-                parallelYaw = Camera_GetCamDirYaw(GET_ACTIVE_CAM(play));
-            }
-
-            //Math_ScaledStepToS(&this->actor.shape.rot.y, parallelYaw, 21000);// Rotate to face the current Parallel angle
-            this->actor.shape.rot.y = parallelYaw;
+            Math_ScaledStepToS(&this->actor.shape.rot.y, this->parallelYaw, 21000);// Rotate to face the current Parallel angle
         }
     }
     else if (!(this->stateFlags2 & PLAYER_STATE2_DISABLE_ROTATION_ALWAYS)) {
-        Math_ScaledStepToS(&this->actor.shape.rot.y, this->yaw, 21000);// Rotate to face the current direction
+        Math_ScaledStepToS(&this->actor.shape.rot.y, this->yaw, 21000);// Rotate to face the current movement direction
     }
     }
     else{
@@ -3703,7 +3696,7 @@ void Player_UpdateShapeYaw(Player* this, PlayState* play) {
             if (CHECK_BTN_ALL(sControlInput->cur.button, BTN_CUSTOM_MODIFIER2)) {
                 parallelYaw = Camera_GetCamDirYaw(GET_ACTIVE_CAM(play));
             }
-            this->actor.shape.rot.y = parallelYaw;
+            this->actor.shape.rot.y = parallelYaw;// Rotate to face the current direction of the camera
         }
     }  
     
@@ -3948,7 +3941,7 @@ void Player_UpdateZTargeting(Player* this, PlayState* play) {
 
     else{      
     if (aimButtonHeld) {// If Modifier-Button-2 is held, activate parallel lock-on
-        this->stateFlags1 |= PLAYER_STATE1_PARALLEL;
+        Player_SetParallel(this);
     }
 }
     
