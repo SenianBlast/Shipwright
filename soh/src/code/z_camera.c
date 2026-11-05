@@ -1489,13 +1489,9 @@ s32 Camera_Free(Camera* camera) {
     f32 newCamX = -D_8015BD7C->state.input[0].cur.right_stick_x * 10.0f;
     f32 newCamY = +D_8015BD7C->state.input[0].cur.right_stick_y * 10.0f;
 
-    /* Disable mouse movement when holding down the shield */
-    if ((camera->player->stateFlags1 & 0x400000)) {
-        Mouse_HandleThirdPerson(&newCamX, &newCamY);
-    }
-    else{
-        Mouse_HandleThirdPerson(&newCamX, &newCamY); 
-    }   
+    /* Mouse movement is enabled always */
+    Mouse_HandleThirdPerson(&newCamX, &newCamY);
+
    
     newCamX *= (CVarGetFloat(CVAR_SETTING("FreeLook.CameraSensitivity.X"), 1.0f));
     newCamY *= (CVarGetFloat(CVAR_SETTING("FreeLook.CameraSensitivity.Y"), 1.0f));

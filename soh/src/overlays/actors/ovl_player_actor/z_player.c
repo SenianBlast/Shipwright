@@ -3673,7 +3673,8 @@ s32 Player_SetupWaitForPutAway(PlayState* play, Player* this, AfterPutAwayFunc a
 void Player_UpdateShapeYaw(Player* this, PlayState* play) {
     s16 previousYaw = this->actor.shape.rot.y;
 
-    /*if (!(this->stateFlags2 & (PLAYER_STATE2_DISABLE_ROTATION_Z_TARGET | PLAYER_STATE2_DISABLE_ROTATION_ALWAYS))) {
+    if(!CHECK_BTN_ALL(sControlInput->cur.button, BTN_CUSTOM_MODIFIER2)){
+        if (!(this->stateFlags2 & (PLAYER_STATE2_DISABLE_ROTATION_Z_TARGET | PLAYER_STATE2_DISABLE_ROTATION_ALWAYS))) {
         if ((this->focusActor != NULL) &&
             ((play->actorCtx.targetCtx.unk_4B != 0) || (this->actor.category != ACTORCAT_PLAYER))) {
             Math_ScaledStepToS(&this->actor.shape.rot.y,
@@ -3690,20 +3691,22 @@ void Player_UpdateShapeYaw(Player* this, PlayState* play) {
             //Math_ScaledStepToS(&this->actor.shape.rot.y, parallelYaw, 21000);// Rotate to face the current Parallel angle
             this->actor.shape.rot.y = parallelYaw;
         }
-    }*/
-    if(this->stateFlags1 & PLAYER_STATE1_PARALLEL){
-        s16 parallelYaw = this->parallelYaw;
-
-            if (CHECK_BTN_ALL(sControlInput->cur.button, BTN_Z)) {
-                parallelYaw = Camera_GetCamDirYaw(GET_ACTIVE_CAM(play));
-            }
-
-            //Math_ScaledStepToS(&this->actor.shape.rot.y, parallelYaw, 21000);// Rotate to face the current Parallel angle
-            this->actor.shape.rot.y = parallelYaw;
     }
     else if (!(this->stateFlags2 & PLAYER_STATE2_DISABLE_ROTATION_ALWAYS)) {
         Math_ScaledStepToS(&this->actor.shape.rot.y, this->yaw, 21000);// Rotate to face the current direction
     }
+    }
+    else{
+        if(this->stateFlags1 & PLAYER_STATE1_PARALLEL){
+        s16 parallelYaw = this->parallelYaw;
+
+            if (CHECK_BTN_ALL(sControlInput->cur.button, BTN_CUSTOM_MODIFIER2)) {
+                parallelYaw = Camera_GetCamDirYaw(GET_ACTIVE_CAM(play));
+            }
+            this->actor.shape.rot.y = parallelYaw;
+        }
+    }  
+    
 
     this->unk_87C = this->actor.shape.rot.y - previousYaw;
 }
@@ -3798,13 +3801,14 @@ s32 func_80836AB8(Player* this, s32 arg1) {
 void Player_UpdateZTargeting(Player* this, PlayState* play) {
     s32 ignoreLeash = false;
     s32 zButtonHeld = CHECK_BTN_ALL(sControlInput->cur.button, BTN_Z);
-    //s32 aimButttonHeld = CHECK_BTN_ALL(sControlInput->cur.button, BTN_CUSTOM_MODIFIER2); // button for free aiming
+    s32 aimButtonHeld = CHECK_BTN_ALL(sControlInput->cur.button, BTN_CUSTOM_MODIFIER2); // button for free aiming
     Actor* nextLockOnActor;
     s32 pad;
     s32 usingHoldTargeting;
     s32 isTalking;
 
-    if (!zButtonHeld) {// If Z is not held, then the player is no longer forced to release lock-on.
+    if(!aimButtonHeld){
+        if (!zButtonHeld) {// If Z is not held, then the player is no longer forced to release lock-on.
         this->stateFlags1 &= ~PLAYER_STATE1_LOCK_ON_FORCED_TO_RELEASE;
     }
 
@@ -3872,7 +3876,7 @@ void Player_UpdateZTargeting(Player* this, PlayState* play) {
                     // Navi hovers over the current lock-on actor, so `nextLockOnActor` and `focusActor`
                     // will be the same if already locked on.
                     // In this case, `nextLockOnActor` will be the arrow hover actor instead.
-                    /*if ((nextLockOnActor == this->focusActor) && (this->actor.category == ACTORCAT_PLAYER)) {
+                    if ((nextLockOnActor == this->focusActor) && (this->actor.category == ACTORCAT_PLAYER)) {
                         nextLockOnActor = play->actorCtx.targetCtx.unk_94;
                     }
 
@@ -3892,8 +3896,7 @@ void Player_UpdateZTargeting(Player* this, PlayState* play) {
                         }
                     }
 
-                    this->stateFlags1 &= ~PLAYER_STATE1_LOCK_ON_FORCED_TO_RELEASE;*/
-                    Player_SetParallel(this);
+                    this->stateFlags1 &= ~PLAYER_STATE1_LOCK_ON_FORCED_TO_RELEASE;
                 } else {
                     // Lock-on was not started above. Set Parallel Mode.
                     if (!(this->stateFlags1 & (PLAYER_STATE1_PARALLEL | PLAYER_STATE1_LOCK_ON_FORCED_TO_RELEASE))) {
@@ -3941,6 +3944,16 @@ void Player_UpdateZTargeting(Player* this, PlayState* play) {
     } else {
         Player_ClearZTargeting(this);
     }
+    }
+
+    else{      
+    if (aimButtonHeld) {// If Modifier-Button-2 is held, activate parallel lock-on
+        this->stateFlags1 |= PLAYER_STATE1_PARALLEL;
+    }
+}
+    
+
+    
 }
 
 /**
