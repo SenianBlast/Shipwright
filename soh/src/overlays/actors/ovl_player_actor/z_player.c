@@ -5688,17 +5688,10 @@ static LinkAnimationHeader* Player_GetAutoJumpAnimation(Player* this) {
 
 s32 func_8083A4A8(Player* this, PlayState* play) {
     LinkAnimationHeader* anim;
-    f32 temp;
 
     anim = Player_GetAutoJumpAnimation(this);
 
-    if (this->linearVelocity > (IREG(66) / 100.0f)) {
-        temp = IREG(67) / 100.0f;
-    } else {
-        temp = (IREG(68) / 100.0f) + ((IREG(69) * this->linearVelocity) / 1000.0f);
-    }
-
-    func_80838940(this, anim, temp, play, NA_SE_VO_LI_AUTO_JUMP);
+    func_80838940(this, anim, 1.5f, play, NA_SE_VO_LI_AUTO_JUMP);
     this->av2.actionVar2 = 1;
 
     return 1;
@@ -6172,14 +6165,23 @@ s32 Player_ActionHandler_13(Player* this, PlayState* play) {
 }
 
 static s32 Player_TryJumpOnL(Player* this, PlayState* play) {
+    f32 stickSpeed;
+    s16 stickYaw;
+
     if (!CHECK_BTN_ALL(sControlInput->press.button, BTN_L) || !(this->actor.bgCheckFlags & 1) ||
         (this->stateFlags1 & (PLAYER_STATE1_CARRYING_ACTOR | PLAYER_STATE1_ON_HORSE | PLAYER_STATE1_IN_WATER |
                               PLAYER_STATE1_IN_CUTSCENE | PLAYER_STATE1_GETTING_ITEM | PLAYER_STATE1_SHIELDING)) ||
-        (this->stateFlags2 & PLAYER_STATE2_UNDERWATER) ||
-        (play->roomCtx.curRoom.behaviorType1 == ROOM_BEHAVIOR_TYPE1_2) || (sFloorType == 7) ||
+        (this->stateFlags2 & PLAYER_STATE2_UNDERWATER) || (sFloorType == 7) ||
         (SurfaceType_GetSlope(&play->colCtx, this->actor.floorPoly, this->actor.floorBgId) == 1) ||
         sUpperBodyIsBusy) {
         return false;
+    }
+
+    if (Player_GetMovementSpeedAndYaw(this, &stickSpeed, &stickYaw, SPEED_MODE_LINEAR, play)) {
+        this->yaw = stickYaw;
+        if(this->linearVelocity < R_RUN_SPEED_LIMIT / 100.0f ){
+            this->linearVelocity = R_RUN_SPEED_LIMIT / 100.0f;
+        }
     }
 
     LinkAnimationHeader* anim = Player_GetAutoJumpAnimation(this);
