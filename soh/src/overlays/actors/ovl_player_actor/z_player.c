@@ -5674,18 +5674,23 @@ void func_8083A434(PlayState* play, Player* this) {
     }
 }
 
-s32 func_8083A4A8(Player* this, PlayState* play) {
+static LinkAnimationHeader* Player_GetAutoJumpAnimation(Player* this) {
     s16 yawDiff;
-    LinkAnimationHeader* anim;
-    f32 temp;
 
     yawDiff = this->yaw - this->actor.shape.rot.y;
 
     if ((ABS(yawDiff) < 0x1000) && (this->linearVelocity > 4.0f)) {
-        anim = &gPlayerAnim_link_normal_run_jump;
-    } else {
-        anim = &gPlayerAnim_link_normal_jump;
+        return &gPlayerAnim_link_normal_run_jump;
     }
+
+    return &gPlayerAnim_link_normal_jump;
+}
+
+s32 func_8083A4A8(Player* this, PlayState* play) {
+    LinkAnimationHeader* anim;
+    f32 temp;
+
+    anim = Player_GetAutoJumpAnimation(this);
 
     if (this->linearVelocity > (IREG(66) / 100.0f)) {
         temp = IREG(67) / 100.0f;
@@ -6166,12 +6171,32 @@ s32 Player_ActionHandler_13(Player* this, PlayState* play) {
     return 0;
 }
 
+static s32 Player_TryJumpOnL(Player* this, PlayState* play) {
+    if (!CHECK_BTN_ALL(sControlInput->press.button, BTN_L) || !(this->actor.bgCheckFlags & 1) ||
+        (this->stateFlags1 & (PLAYER_STATE1_CARRYING_ACTOR | PLAYER_STATE1_ON_HORSE | PLAYER_STATE1_IN_WATER |
+                              PLAYER_STATE1_IN_CUTSCENE | PLAYER_STATE1_GETTING_ITEM | PLAYER_STATE1_SHIELDING)) ||
+        (this->stateFlags2 & PLAYER_STATE2_UNDERWATER) ||
+        (play->roomCtx.curRoom.behaviorType1 == ROOM_BEHAVIOR_TYPE1_2) || (sFloorType == 7) ||
+        (SurfaceType_GetSlope(&play->colCtx, this->actor.floorPoly, this->actor.floorBgId) == 1) ||
+        sUpperBodyIsBusy) {
+        return false;
+    }
+
+    LinkAnimationHeader* anim = Player_GetAutoJumpAnimation(this);
+    func_808389E8(this, anim, IREG(67) / 100.0f, play);
+    return true;
+}
+
 s32 Player_ActionHandler_Talk(Player* this, PlayState* play) {
     Actor* talkOfferActor = this->talkActor;
     Actor* lockOnActor = this->focusActor;
     Actor* cUpTalkActor = NULL;
     s32 forceTalkToNavi = false;
     s32 canTalkToLockOnWithCUp;
+
+    if (Player_TryJumpOnL(this, play)) {
+        return true;
+    }
 
     canTalkToLockOnWithCUp =
         (lockOnActor != NULL) &&
@@ -6477,6 +6502,10 @@ void func_8083C148(Player* this, PlayState* play) {
  * even if they occur.
  */
 s32 Player_ActionHandler_Roll(Player* this, PlayState* play) {
+    if (Player_TryJumpOnL(this, play)) {
+        return true;
+    }
+
     if (!Player_UpdateHostileLockOn(this) && !sUpperBodyIsBusy && !(this->stateFlags1 & PLAYER_STATE1_ON_HORSE) &&
         CHECK_BTN_ALL(sControlInput->press.button, BTN_A)) {
         if (Player_TryRoll(this, play)) {
