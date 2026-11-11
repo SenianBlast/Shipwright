@@ -3672,34 +3672,30 @@ s32 Player_SetupWaitForPutAway(PlayState* play, Player* this, AfterPutAwayFunc a
  */
 void Player_UpdateShapeYaw(Player* this, PlayState* play) {
     s16 previousYaw = this->actor.shape.rot.y;
+    s32 isM2Held = (sControlInput != NULL) && CHECK_BTN_ALL(sControlInput->cur.button, BTN_CUSTOM_MODIFIER2);
 
-    if(!CHECK_BTN_ALL(sControlInput->cur.button, BTN_CUSTOM_MODIFIER2)){
+    if (!isM2Held) {
         if (!(this->stateFlags2 & (PLAYER_STATE2_DISABLE_ROTATION_Z_TARGET | PLAYER_STATE2_DISABLE_ROTATION_ALWAYS))) {
-        if ((this->focusActor != NULL) &&
-            ((play->actorCtx.targetCtx.unk_4B != 0) || (this->actor.category != ACTORCAT_PLAYER))) {
-            Math_ScaledStepToS(&this->actor.shape.rot.y,
-                               Math_Vec3f_Yaw(&this->actor.world.pos, &this->focusActor->focus.pos), 4000);// Rotate to face the current lock-on target
-        } else if ((this->stateFlags1 & PLAYER_STATE1_PARALLEL) &&
-                   !(this->stateFlags2 &
-                     (PLAYER_STATE2_DISABLE_ROTATION_Z_TARGET | PLAYER_STATE2_DISABLE_ROTATION_ALWAYS))) {
-            Math_ScaledStepToS(&this->actor.shape.rot.y, this->parallelYaw, 21000);// Rotate to face the current Parallel angle
-        }
-    }
-    else if (!(this->stateFlags2 & PLAYER_STATE2_DISABLE_ROTATION_ALWAYS)) {
-        Math_ScaledStepToS(&this->actor.shape.rot.y, this->yaw, 21000);// Rotate to face the current movement direction
-    }
-    }
-    else{
-        if(this->stateFlags1 & PLAYER_STATE1_PARALLEL){
-        s16 parallelYaw = this->parallelYaw;
-
-            if (CHECK_BTN_ALL(sControlInput->cur.button, BTN_CUSTOM_MODIFIER2)) {
-                parallelYaw = Camera_GetCamDirYaw(GET_ACTIVE_CAM(play));
+            if ((this->focusActor != NULL) &&
+                ((play->actorCtx.targetCtx.unk_4B != 0) || (this->actor.category != ACTORCAT_PLAYER))) {
+                Math_ScaledStepToS(&this->actor.shape.rot.y,
+                                   Math_Vec3f_Yaw(&this->actor.world.pos, &this->focusActor->focus.pos),
+                                   4000); // Rotate to face the current lock-on target
+            } else if ((this->stateFlags1 & PLAYER_STATE1_PARALLEL) &&
+                       !(this->stateFlags2 &
+                         (PLAYER_STATE2_DISABLE_ROTATION_Z_TARGET | PLAYER_STATE2_DISABLE_ROTATION_ALWAYS))) {
+                Math_ScaledStepToS(&this->actor.shape.rot.y, this->parallelYaw,
+                                   21000); // Rotate to face the current Parallel angle
             }
-            this->actor.shape.rot.y = parallelYaw;// Rotate to face the current direction of the camera
+        } else if (!(this->stateFlags2 & PLAYER_STATE2_DISABLE_ROTATION_ALWAYS)) {
+            Math_ScaledStepToS(&this->actor.shape.rot.y, this->yaw,
+                               21000); // Rotate to face the current movement direction
         }
-    }  
-    
+    } else {
+        if (this->stateFlags1 & PLAYER_STATE1_PARALLEL) {
+            this->actor.shape.rot.y = Camera_GetCamDirYaw(GET_ACTIVE_CAM(play)); // Rotate to face the camera
+        }
+    }
 
     this->unk_87C = this->actor.shape.rot.y - previousYaw;
 }
