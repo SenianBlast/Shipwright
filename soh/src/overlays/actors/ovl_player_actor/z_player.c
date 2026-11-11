@@ -4406,10 +4406,7 @@ s32 func_80837818(Player* this) {
 
                 if (sp18 == PLAYER_MWA_STAB_1H) {
                     this->stateFlags2 |= PLAYER_STATE2_SWORD_LUNGE;
-
-                    if (!Player_IsZTargeting(this)) {
-                        sp18 = PLAYER_MWA_FORWARD_SLASH_1H;
-                    }
+                    sp18 = PLAYER_MWA_FORWARD_SLASH_1H;
                 }
             }
 
