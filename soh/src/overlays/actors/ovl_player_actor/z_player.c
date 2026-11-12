@@ -6185,7 +6185,7 @@ static s32 Player_TryJumpOnL(Player* this, PlayState* play) {
     }
 
     LinkAnimationHeader* anim = Player_GetAutoJumpAnimation(this);
-    func_808389E8(this, anim, IREG(67) / 100.0f, play);
+    func_80838940(this, anim, IREG(67) / 100.0f, play, NA_SE_VO_LI_AUTO_JUMP);
     return true;
 }
 
