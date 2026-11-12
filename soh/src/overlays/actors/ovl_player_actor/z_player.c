@@ -6359,6 +6359,7 @@ s32 func_8083BBA0(Player* this, PlayState* play) {
 
 void Player_SetupRoll(Player* this, PlayState* play) {
     Player_SetupAction(play, this, Player_Action_Roll, 0);
+    this->linearVelocity = (R_RUN_SPEED_LIMIT / 100.0f) * 1.5f;
     LinkAnimation_PlayOnceSetSpeed(play, &this->skelAnime,
                                    GET_PLAYER_ANIM(PLAYER_ANIMGROUP_landing_roll, this->modelAnimType),
                                    1.25f * sWaterSpeedFactor);
@@ -6366,7 +6367,12 @@ void Player_SetupRoll(Player* this, PlayState* play) {
 }
 
 s32 Player_TryRoll(Player* this, PlayState* play) {
-    if ((this->controlStickDirections[this->controlStickDataIndex] == 0) && (sFloorType != 7)) {
+    s32 controlStickDirection = this->controlStickDirections[this->controlStickDataIndex];
+    s16 stickYawDiff = sControlStickWorldYaw - this->actor.shape.rot.y;
+    s32 isForwardInput = (controlStickDirection == PLAYER_STICK_DIR_FORWARD) ||
+                         ((sControlStickMagnitude > 0.0f) && (ABS(stickYawDiff) < 0x2000));
+
+    if (isForwardInput && (sFloorType != 7)) {
         Player_SetupRoll(this, play);
 
         return true;
@@ -9845,8 +9851,6 @@ void Player_Action_Roll(Player* this, PlayState* play) {
     s32 animDone;
     DynaPolyActor* wallPolyActor;
     s32 pad;
-    f32 speedTarget;
-    s16 yawTarget;
 
     this->stateFlags2 |= PLAYER_STATE2_DISABLE_ROTATION_Z_TARGET;
 
@@ -9912,18 +9916,7 @@ void Player_Action_Roll(Player* this, PlayState* play) {
                     return;
                 }
 
-                Player_GetMovementSpeedAndYaw(this, &speedTarget, &yawTarget, SPEED_MODE_CURVED, play);
-
-                // `speedTarget` at this point is the speed that would be used for regular walking.
-                // Rolling speed is 1.5 times faster than what the walking speed would be for the current control stick
-                // input.
-                speedTarget *= 1.5f;
-
-                if ((speedTarget < 3.0f) || (this->controlStickDirections[this->controlStickDataIndex] != 0)) {
-                    speedTarget = 3.0f;
-                }
-
-                func_8083DF68(this, speedTarget, this->actor.shape.rot.y);
+                func_8083DF68(this, (R_RUN_SPEED_LIMIT / 100.0f) * 1.5f, this->actor.shape.rot.y);
 
                 if (func_8084269C(play, this)) {
                     func_8002F8F0(&this->actor, NA_SE_PL_ROLL_DUST - SFX_FLAG);
