@@ -258,6 +258,7 @@ void Player_Action_80840450(Player* this, PlayState* play);
 void Player_Action_808407CC(Player* this, PlayState* play);
 void Player_Action_Idle(Player* this, PlayState* play);
 void Player_Action_80840DE4(Player* this, PlayState* play);
+LinkAnimationHeader* func_808334E4(Player* this);
 void Player_Action_808414F8(Player* this, PlayState* play);
 void Player_Action_8084170C(Player* this, PlayState* play);
 void Player_Action_808417FC(Player* this, PlayState* play);
@@ -2115,7 +2116,16 @@ void func_808332F4(Player* this, PlayState* play) {
  * For fidget idle animations (which can for example, change based on environment)
  * see `sFidgetAnimations`.
  */
+static s32 Player_IsM2CombatIdle(Player* this) {
+    return (sControlInput != NULL) && CHECK_BTN_ALL(sControlInput->cur.button, BTN_CUSTOM_MODIFIER2) &&
+           (this->actor.bgCheckFlags & 1) && (this->linearVelocity == 0.0f);
+}
+
 LinkAnimationHeader* Player_GetIdleAnim(Player* this) {
+    if (Player_IsM2CombatIdle(this)) {
+        return func_808334E4(this);
+    }
+
     return GET_PLAYER_ANIM(PLAYER_ANIMGROUP_wait, this->modelAnimType);
 }
 
@@ -5532,7 +5542,12 @@ void func_80839E88(Player* this, PlayState* play) {
 
 void func_80839F30(Player* this, PlayState* play) {
     Player_SetupAction(play, this, Player_Action_808407CC, 1);
-    Player_AnimChangeOnceMorph(play, this, Player_GetIdleAnim(this));
+    if (Player_IsM2CombatIdle(this)) {
+        Player_AnimChangeLoopMorph(play, this, Player_GetIdleAnim(this));
+    } else {
+        Player_AnimChangeOnceMorph(play, this, Player_GetIdleAnim(this));
+    }
+
     this->yaw = this->actor.shape.rot.y;
 }
 
@@ -8262,7 +8277,11 @@ void Player_Action_808407CC(Player* this, PlayState* play) {
 
     if (LinkAnimation_Update(play, &this->skelAnime)) {
         Player_FinishAnimMovement(this);
-        Player_AnimPlayOnce(play, this, Player_GetIdleAnim(this));
+        if (Player_IsM2CombatIdle(this)) {
+            Player_AnimPlayLoop(play, this, Player_GetIdleAnim(this));
+        } else {
+            Player_AnimPlayOnce(play, this, Player_GetIdleAnim(this));
+        }
     }
 
     Player_DecelerateToZero(this);
@@ -8405,11 +8424,20 @@ void Player_ChooseNextIdleAnim(PlayState* play, Player* this) {
 }
 
 void Player_Action_Idle(Player* this, PlayState* play) {
-    s32 idleAnimResult = Player_CheckForIdleAnim(this);
-    s32 animDone = LinkAnimation_Update(play, &this->skelAnime);
+    s32 idleAnimResult;
+    s32 animDone;
     f32 speedTarget;
     s16 yawTarget;
     s16 yawDiff;
+
+    if (((sControlInput == NULL) || !CHECK_BTN_ALL(sControlInput->cur.button, BTN_CUSTOM_MODIFIER2)) &&
+        !Player_IsZTargeting(this) && (this->skelAnime.animation == func_808334E4(this)) &&
+        (this->skelAnime.animation != Player_GetIdleAnim(this))) {
+        Player_AnimChangeLoopMorph(play, this, Player_GetIdleAnim(this));
+    }
+
+    idleAnimResult = Player_CheckForIdleAnim(this);
+    animDone = LinkAnimation_Update(play, &this->skelAnime);
 
     if (idleAnimResult > IDLE_ANIM_NONE) {
         Player_ProcessFidgetAnimSfxList(this, idleAnimResult - 1);
