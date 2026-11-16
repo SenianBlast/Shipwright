@@ -4317,6 +4317,7 @@ s32 Camera_Subj3(Camera* camera) {
     VecSph tsph;
     PosRot sp60;
     PosRot* playerPosRot = &camera->playerPosRot;
+    Vec3f aimCameraOffset;
     f32 sp58;
     f32 temp_f0_3;
     s16 sp52;
@@ -4326,9 +4327,21 @@ s32 Camera_Subj3(Camera* camera) {
     CameraModeValue* values;
     Vec3f* pad2;
     f32 playerHeight;
+    bool isThirdPersonWeaponAim;
 
     Actor_GetFocus(&sp60, &camera->player->actor);
     playerHeight = Player_GetHeight(camera->player);
+    isThirdPersonWeaponAim =
+        camera->mode == CAM_MODE_BOWARROWZ && camera->player->unk_6AD == 2 &&
+        (camera->player->stateFlags1 & PLAYER_STATE1_FIRST_PERSON) && (camera->play->shootingGalleryStatus == 0);
+    aimCameraOffset.x = 0.0f;
+    aimCameraOffset.y = 0.0f;
+    aimCameraOffset.z = 0.0f;
+    if (isThirdPersonWeaponAim) {
+        s16 aimYaw = BINANG_ROT180(sp60.rot.y);
+        aimCameraOffset.x = 10.0f * Math_CosS(aimYaw);
+        aimCameraOffset.z = -10.0f * Math_SinS(aimYaw);
+    }
 
     if (camera->play->view.unk_124 == 0) {
         camera->play->view.unk_124 = camera->thisIdx | 0x50;
@@ -4347,11 +4360,25 @@ s32 Camera_Subj3(Camera* camera) {
     subj3->atOffset.z = NEXTSETTING * 0.1f;
     subj3->fovTarget = NEXTSETTING;
     subj3->interfaceFlags = NEXTSETTING;
+    if (isThirdPersonWeaponAim) {
+        // Keep the normal camera framing while using the aim-driven subject view.
+        subj3->eyeDist = camera->dist;
+        subj3->eyeNextDist = camera->dist;
+        subj3->fovTarget = camera->fov;
+        subj3->interfaceFlags = sCameraInterfaceFlags & ~SHRINKWIN_MASK;
+    }
+
     sp84.r = subj3->eyeNextDist;
     sp84.yaw = BINANG_ROT180(sp60.rot.y);
     sp84.pitch = sp60.rot.x;
-    sp98 = sp60.pos;
-    sp98.y += subj3->eyeNextYOffset;
+    if (isThirdPersonWeaponAim) {
+        sp98.x = playerPosRot->pos.x + camera->posOffset.x + aimCameraOffset.x;
+        sp98.y = playerPosRot->pos.y + camera->posOffset.y;
+        sp98.z = playerPosRot->pos.z + camera->posOffset.z + aimCameraOffset.z;
+    } else {
+        sp98 = sp60.pos;
+        sp98.y += subj3->eyeNextYOffset;
+    }
 
     Camera_Vec3fVecSphGeoAdd(&sp8C, &sp98, &sp84);
     OLib_Vec3fDiffToVecSphGeo(&sp7C, at, eye);
@@ -4399,28 +4426,40 @@ s32 Camera_Subj3(Camera* camera) {
     } else {
         sp58 = Math_SinS(-sp60.rot.x);
         temp_f0_3 = Math_CosS(-sp60.rot.x);
-        sp98.x = subj3->atOffset.x;
-        sp98.y = (subj3->atOffset.y * temp_f0_3) - (subj3->atOffset.z * sp58);
-        sp98.z = (subj3->atOffset.y * sp58) + (subj3->atOffset.z * temp_f0_3);
-        sp58 = Math_SinS(BINANG_ROT180(sp60.rot.y));
-        temp_f0_3 = Math_CosS(BINANG_ROT180(sp60.rot.y));
-        subj3->atOffset.x = (sp98.z * sp58) + (sp98.x * temp_f0_3);
-        subj3->atOffset.y = sp98.y;
-        subj3->atOffset.z = (sp98.z * temp_f0_3) - (sp98.x * sp58);
-        at->x = subj3->atOffset.x + sp60.pos.x;
-        at->y = subj3->atOffset.y + sp60.pos.y;
-        at->z = subj3->atOffset.z + sp60.pos.z;
+        if (isThirdPersonWeaponAim) {
+            at->x = playerPosRot->pos.x + camera->posOffset.x + aimCameraOffset.x;
+            at->y = playerPosRot->pos.y + camera->posOffset.y;
+            at->z = playerPosRot->pos.z + camera->posOffset.z + aimCameraOffset.z;
+        } else {
+            sp98.x = subj3->atOffset.x;
+            sp98.y = (subj3->atOffset.y * temp_f0_3) - (subj3->atOffset.z * sp58);
+            sp98.z = (subj3->atOffset.y * sp58) + (subj3->atOffset.z * temp_f0_3);
+            sp58 = Math_SinS(BINANG_ROT180(sp60.rot.y));
+            temp_f0_3 = Math_CosS(BINANG_ROT180(sp60.rot.y));
+            subj3->atOffset.x = (sp98.z * sp58) + (sp98.x * temp_f0_3);
+            subj3->atOffset.y = sp98.y;
+            subj3->atOffset.z = (sp98.z * temp_f0_3) - (sp98.x * sp58);
+            at->x = subj3->atOffset.x + sp60.pos.x;
+            at->y = subj3->atOffset.y + sp60.pos.y;
+            at->z = subj3->atOffset.z + sp60.pos.z;
+        }
+
         sp7C.r = subj3->eyeNextDist;
         sp7C.yaw = BINANG_ROT180(sp60.rot.y);
         sp7C.pitch = sp60.rot.x;
         Camera_Vec3fVecSphGeoAdd(eyeNext, at, &sp7C);
         sp7C.r = subj3->eyeDist;
         Camera_Vec3fVecSphGeoAdd(eye, at, &sp7C);
+        if (isThirdPersonWeaponAim) {
+            Camera_BGCheck(camera, at, eye);
+        }
     }
 
-    camera->posOffset.x = camera->at.x - playerPosRot->pos.x;
-    camera->posOffset.y = camera->at.y - playerPosRot->pos.y;
-    camera->posOffset.z = camera->at.z - playerPosRot->pos.z;
+    if (!isThirdPersonWeaponAim) {
+        camera->posOffset.x = camera->at.x - playerPosRot->pos.x;
+        camera->posOffset.y = camera->at.y - playerPosRot->pos.y;
+        camera->posOffset.z = camera->at.z - playerPosRot->pos.z;
+    }
     camera->fov = Camera_LERPCeilF(subj3->fovTarget, camera->fov, 0.25f, 1.0f);
     camera->roll = 0;
     camera->atLERPStepScale = 0.0f;
