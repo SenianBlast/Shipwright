@@ -11644,15 +11644,15 @@ void Player_UpdateCamAndSeqModes(PlayState* play, Player* this) {
                 Camera_SetParam(Play_GetCamera(play, 0), 8, this->boomerangActor);
             } else if (this->stateFlags1 & (PLAYER_STATE1_HANGING_OFF_LEDGE | PLAYER_STATE1_CLIMBING_LEDGE)) {
                 if (Player_FriendlyLockOnOrParallel(this)) {
-                    camMode = CAM_MODE_HANGZ;
+                    camMode = CAM_MODE_NORMAL;
                 } else {
-                    camMode = CAM_MODE_HANG;
+                    camMode = CAM_MODE_NORMAL;
                 }
             } else if (this->stateFlags1 & (PLAYER_STATE1_PARALLEL | PLAYER_STATE1_LOCK_ON_FORCED_TO_RELEASE)) {
                 if (func_8002DD78(this) || func_808334B4(this)) {
                     camMode = CAM_MODE_BOWARROWZ;
                 } else if (this->stateFlags1 & PLAYER_STATE1_CLIMBING_LADDER) {
-                    camMode = CAM_MODE_CLIMBZ;
+                    camMode = CAM_MODE_NORMAL;
                 } else {
                     camMode = CAM_MODE_NORMAL;
                 }
