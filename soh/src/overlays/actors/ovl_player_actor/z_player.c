@@ -1629,9 +1629,10 @@ void Player_AnimPlayLoopAdjusted(PlayState* play, Player* this, LinkAnimationHea
 void Player_AnimPlayOnceAdjusted(PlayState* play, Player* this, LinkAnimationHeader* anim) {
     LinkAnimation_PlayOnceSetSpeed(play, &this->skelAnime, anim, PLAYER_ANIM_ADJUSTED_SPEED);
 }
-
 void Player_ApplyYawFromAnim(Player* this) {
-    this->actor.shape.rot.y += this->skelAnime.jointTable[1].y;
+    if ((this->heldItemAction != PLAYER_IA_SWORD_BIGGORON)) {
+        this->actor.shape.rot.y += this->skelAnime.jointTable[1].y;
+    }
     this->skelAnime.jointTable[1].y = 0;
 }
 
