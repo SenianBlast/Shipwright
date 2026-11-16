@@ -3947,9 +3947,7 @@ void Player_UpdateZTargeting(Player* this, PlayState* play) {
     }
 
     else{      
-    if (aimButtonHeld) {// If Modifier-Button-2 is held, activate parallel lock-on
-        Player_SetParallel(this);
-    }
+    Player_SetParallel(this);
 }
     
 
