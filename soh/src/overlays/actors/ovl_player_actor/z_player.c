@@ -6185,11 +6185,10 @@ static s32 Player_TryJumpOnL(Player* this, PlayState* play) {
     s16 stickYaw;
 
     if (!CHECK_BTN_ALL(sControlInput->press.button, BTN_L) || !(this->actor.bgCheckFlags & 1) ||
-        (this->stateFlags1 & (PLAYER_STATE1_CARRYING_ACTOR | PLAYER_STATE1_ON_HORSE | PLAYER_STATE1_IN_WATER |
+        (this->stateFlags1 & (PLAYER_STATE1_ON_HORSE | PLAYER_STATE1_IN_WATER |
                               PLAYER_STATE1_IN_CUTSCENE | PLAYER_STATE1_GETTING_ITEM | PLAYER_STATE1_SHIELDING)) ||
         (this->stateFlags2 & PLAYER_STATE2_UNDERWATER) || (sFloorType == 7) ||
-        (SurfaceType_GetSlope(&play->colCtx, this->actor.floorPoly, this->actor.floorBgId) == 1) ||
-        sUpperBodyIsBusy) {
+        (SurfaceType_GetSlope(&play->colCtx, this->actor.floorPoly, this->actor.floorBgId) == 1)) {
         return false;
     }
 
