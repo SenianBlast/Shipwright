@@ -4338,9 +4338,10 @@ s32 Camera_Subj3(Camera* camera) {
     aimCameraOffset.y = 0.0f;
     aimCameraOffset.z = 0.0f;
     if (isThirdPersonWeaponAim) {
-        s16 aimYaw = BINANG_ROT180(sp60.rot.y);
-        aimCameraOffset.x = 10.0f * Math_CosS(aimYaw);
-        aimCameraOffset.z = -10.0f * Math_SinS(aimYaw);
+        // Adjust both of the next values to move farther from or closer to the shoulder. 
+        // Keep the signs as they are to stay on the current shoulder
+        aimCameraOffset.x = 20.0f * Math_CosS(sp60.rot.y);
+        aimCameraOffset.z = -20.0f * Math_SinS(sp60.rot.y);
     }
 
     if (camera->play->view.unk_124 == 0) {
@@ -4361,10 +4362,9 @@ s32 Camera_Subj3(Camera* camera) {
     subj3->fovTarget = NEXTSETTING;
     subj3->interfaceFlags = NEXTSETTING;
     if (isThirdPersonWeaponAim) {
-        // Keep the normal camera framing while using the aim-driven subject view.
-        subj3->eyeDist = camera->dist;
-        subj3->eyeNextDist = camera->dist;
-        subj3->fovTarget = camera->fov;
+        subj3->eyeDist = 80.0f; // Increase this value to move the third person aiming camera further away
+        subj3->eyeNextDist = 80.0f; // Increase this value to move the third person aiming camera further away
+        subj3->fovTarget = 60.0f;
         subj3->interfaceFlags = sCameraInterfaceFlags & ~SHRINKWIN_MASK;
     }
 
@@ -4372,9 +4372,9 @@ s32 Camera_Subj3(Camera* camera) {
     sp84.yaw = BINANG_ROT180(sp60.rot.y);
     sp84.pitch = sp60.rot.x;
     if (isThirdPersonWeaponAim) {
-        sp98.x = playerPosRot->pos.x + camera->posOffset.x + aimCameraOffset.x;
-        sp98.y = playerPosRot->pos.y + camera->posOffset.y;
-        sp98.z = playerPosRot->pos.z + camera->posOffset.z + aimCameraOffset.z;
+        sp98.x = playerPosRot->pos.x + aimCameraOffset.x;
+        sp98.y = playerPosRot->pos.y + (playerHeight / 1.2f);
+        sp98.z = playerPosRot->pos.z + aimCameraOffset.z;
     } else {
         sp98 = sp60.pos;
         sp98.y += subj3->eyeNextYOffset;
@@ -4427,9 +4427,9 @@ s32 Camera_Subj3(Camera* camera) {
         sp58 = Math_SinS(-sp60.rot.x);
         temp_f0_3 = Math_CosS(-sp60.rot.x);
         if (isThirdPersonWeaponAim) {
-            at->x = playerPosRot->pos.x + camera->posOffset.x + aimCameraOffset.x;
-            at->y = playerPosRot->pos.y + camera->posOffset.y;
-            at->z = playerPosRot->pos.z + camera->posOffset.z + aimCameraOffset.z;
+            at->x = playerPosRot->pos.x + aimCameraOffset.x;
+            at->y = playerPosRot->pos.y + (playerHeight / 1.2f);
+            at->z = playerPosRot->pos.z + aimCameraOffset.z;
         } else {
             sp98.x = subj3->atOffset.x;
             sp98.y = (subj3->atOffset.y * temp_f0_3) - (subj3->atOffset.z * sp58);
