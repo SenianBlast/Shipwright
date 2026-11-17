@@ -12717,6 +12717,12 @@ s16 func_8084ABD8(PlayState* play, Player* this, s32 arg2, s16 arg3) {
     s8 invertYAxisMulti = CVarGetInteger(CVAR_SETTING("Controls.InvertAimingYAxis"), 1) ? 1 : -1;
     f32 xAxisMulti = CVarGetFloat(CVAR_SETTING("FirstPersonCameraSensitivity.X"), 1.0f);
     f32 yAxisMulti = CVarGetFloat(CVAR_SETTING("FirstPersonCameraSensitivity.Y"), 1.0f);
+    f32 stickInputScale = 10.0f;
+
+    if ((Play_GetCamera(play, 0)->mode == CAM_MODE_BOWARROWZ) && (this->unk_6AD == 2) &&
+        (this->stateFlags1 & PLAYER_STATE1_FIRST_PERSON)) {
+        stickInputScale = 60.0f;
+    }
 
     GameInteractor_ExecuteOnPlayerFirstPersonControl(this);
 
@@ -12804,10 +12810,10 @@ s16 func_8084ABD8(PlayState* play, Player* this, s32 arg2, s16 arg3) {
             movementSpeed *= 1.5f;
         }
 
-        f32 relX = (sControlInput->rel.stick_x / 10 * -invertXAxisMulti);
-        f32 relY = (sControlInput->rel.stick_y / 10);
+        f32 relX = (sControlInput->rel.stick_x / stickInputScale * -invertXAxisMulti);
+        f32 relY = sControlInput->rel.stick_y / stickInputScale;
 
-        // Normalize so that diagonal movement isn't faster
+        // Normalize full diagonals without discarding analog stick magnitude.
         f32 relMag = sqrtf((relX * relX) + (relY * relY));
         if (relMag > 1.0f) {
             relX /= relMag;
@@ -13005,8 +13011,8 @@ static void Player_UpdateThirdPersonAimMovementAnimation(Player* this, PlayState
                              CVarGetInteger(CVAR_ENHANCEMENT("MirroredWorld"), 0)))
                                ? -1
                                : 1;
-        stickX = (sControlInput->rel.stick_x / 10.0f) * -invertXAxisMulti;
-        stickY = sControlInput->rel.stick_y / 10.0f;
+        stickX = (sControlInput->rel.stick_x / 60.0f) * -invertXAxisMulti;
+        stickY = sControlInput->rel.stick_y / 60.0f;
         stickMagnitude = sqrtf((stickX * stickX) + (stickY * stickY));
 
         if (stickMagnitude > 1.0f) {
@@ -13024,7 +13030,7 @@ static void Player_UpdateThirdPersonAimMovementAnimation(Player* this, PlayState
             } else {
                 anim = GET_PLAYER_ANIM(PLAYER_ANIMGROUP_walk, this->modelAnimType);
             }
-            this->skelAnime.playSpeed = CLAMP(stickMagnitude * 1.5f, 0.2f, 1.5f);
+            this->skelAnime.playSpeed = CLAMP(stickMagnitude * 1.5f, 0.1f, 1.5f);
         } else {
             this->skelAnime.playSpeed = 1.0f;
         }
