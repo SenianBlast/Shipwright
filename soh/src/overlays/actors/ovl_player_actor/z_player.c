@@ -12983,6 +12983,59 @@ void func_8084B158(PlayState* play, Player* this, Input* input, f32 arg3) {
     LinkAnimation_Update(play, &this->skelAnime);
 }
 
+static void Player_UpdateThirdPersonAimMovementAnimation(Player* this, PlayState* play) {
+    Camera* camera = Play_GetCamera(play, 0);
+    LinkAnimationHeader* anim;
+    s8 invertXAxisMulti;
+    f32 stickX;
+    f32 stickY;
+    f32 stickMagnitude;
+
+    if ((camera->mode != CAM_MODE_BOWARROWZ) || (this->unk_6AD != 2) ||
+        !(this->stateFlags1 & PLAYER_STATE1_FIRST_PERSON)) {
+        return;
+    }
+
+    anim = Player_GetIdleAnim(this);
+    if (sControlInput != NULL && CVarGetInteger(CVAR_SETTING("MoveInFirstPerson"), 0) &&
+        CVarGetInteger(CVAR_SETTING("Controls.RightStickAim"), 0)) {
+        invertXAxisMulti = ((CVarGetInteger(CVAR_SETTING("Controls.InvertAimingXAxis"), 0) &&
+                             !CVarGetInteger(CVAR_ENHANCEMENT("MirroredWorld"), 0)) ||
+                            (!CVarGetInteger(CVAR_SETTING("Controls.InvertAimingXAxis"), 0) &&
+                             CVarGetInteger(CVAR_ENHANCEMENT("MirroredWorld"), 0)))
+                               ? -1
+                               : 1;
+        stickX = (sControlInput->rel.stick_x / 10.0f) * -invertXAxisMulti;
+        stickY = sControlInput->rel.stick_y / 10.0f;
+        stickMagnitude = sqrtf((stickX * stickX) + (stickY * stickY));
+
+        if (stickMagnitude > 1.0f) {
+            stickX /= stickMagnitude;
+            stickY /= stickMagnitude;
+            stickMagnitude = 1.0f;
+        }
+
+        if (stickMagnitude > 0.1f) {
+            if (fabsf(stickX) > fabsf(stickY)) {
+                anim = GET_PLAYER_ANIM((stickX > 0.0f) ? PLAYER_ANIMGROUP_side_walkL : PLAYER_ANIMGROUP_side_walkR,
+                                       this->modelAnimType);
+            } else if (stickY < 0.0f) {
+                anim = GET_PLAYER_ANIM(PLAYER_ANIMGROUP_back_walk, this->modelAnimType);
+            } else {
+                anim = GET_PLAYER_ANIM(PLAYER_ANIMGROUP_walk, this->modelAnimType);
+            }
+            this->skelAnime.playSpeed = CLAMP(stickMagnitude * 1.5f, 0.2f, 1.5f);
+        } else {
+            this->skelAnime.playSpeed = 1.0f;
+        }
+    }
+
+    if (this->skelAnime.animation != anim) {
+        Player_AnimChangeLoopMorph(play, this, anim);
+    }
+    LinkAnimation_Update(play, &this->skelAnime);
+}
+
 void Player_Action_8084B1D8(Player* this, PlayState* play) {
     if (this->stateFlags1 & PLAYER_STATE1_IN_WATER) {
         func_8084B000(this);
@@ -12990,6 +13043,8 @@ void Player_Action_8084B1D8(Player* this, PlayState* play) {
     } else {
         Player_DecelerateToZero(this);
     }
+
+    Player_UpdateThirdPersonAimMovementAnimation(this, play);
 
     if ((this->unk_6AD == 2) && (func_8002DD6C(this) || func_808332E4(this))) {
         Player_UpdateUpperBody(this, play);
