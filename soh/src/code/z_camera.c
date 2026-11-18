@@ -4373,7 +4373,7 @@ s32 Camera_Subj3(Camera* camera) {
     sp84.pitch = sp60.rot.x;
     if (isThirdPersonWeaponAim) {
         sp98.x = playerPosRot->pos.x + aimCameraOffset.x;
-        sp98.y = playerPosRot->pos.y + (playerHeight / 1.2f);
+        sp98.y = playerPosRot->pos.y + (playerHeight / 1.1f);
         sp98.z = playerPosRot->pos.z + aimCameraOffset.z;
     } else {
         sp98 = sp60.pos;
@@ -4428,7 +4428,7 @@ s32 Camera_Subj3(Camera* camera) {
         temp_f0_3 = Math_CosS(-sp60.rot.x);
         if (isThirdPersonWeaponAim) {
             at->x = playerPosRot->pos.x + aimCameraOffset.x;
-            at->y = playerPosRot->pos.y + (playerHeight / 1.2f);
+            at->y = playerPosRot->pos.y + (playerHeight / 1.1f);
             at->z = playerPosRot->pos.z + aimCameraOffset.z;
         } else {
             sp98.x = subj3->atOffset.x;
