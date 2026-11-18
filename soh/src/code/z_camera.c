@@ -4388,7 +4388,7 @@ s32 Camera_Subj3(Camera* camera) {
         anim->r = sp7C.r;
         anim->yaw = sp7C.yaw;
         anim->pitch = sp7C.pitch;
-        anim->animTimer = OREG(23);
+        anim->animTimer = isThirdPersonWeaponAim ? 1 : OREG(23);
         camera->dist = subj3->eyeNextDist;
         camera->animState++;
         camera->rUpdateRateInv = 1.0f;
