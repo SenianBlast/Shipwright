@@ -5884,6 +5884,7 @@ void func_8083AA10(Player* this, PlayState* play) {
 
 s32 func_8083AD4C(PlayState* play, Player* this) {
     s32 camMode;
+    Camera* camera = Play_GetCamera(play, 0);
 
     if (this->unk_6AD == 2) {
         if (func_8002DD6C(this)) {
@@ -5901,7 +5902,12 @@ s32 func_8083AD4C(PlayState* play, Player* this) {
         camMode = CAM_MODE_FIRSTPERSON;
     }
 
-    return Camera_ChangeMode(Play_GetCamera(play, 0), camMode);
+    if ((camMode == CAM_MODE_BOWARROWZ) && (camera->mode != CAM_MODE_BOWARROWZ)) {
+        this->actor.focus.rot.x = -Camera_GetCamDirPitch(camera);
+        this->actor.focus.rot.y = Camera_GetCamDirYaw(camera);
+    }
+
+    return Camera_ChangeMode(camera, camMode);
 }
 
 /**
@@ -6148,10 +6154,21 @@ s32 Player_ActionHandler_13(Player* this, PlayState* play) {
                 }
             } else if (func_8083AD4C(play, this)) {
                 if (!(this->stateFlags1 & PLAYER_STATE1_ON_HORSE)) {
+                    s16 aimPitch = this->actor.focus.rot.x;
+                    s16 aimYaw = this->actor.focus.rot.y;
+
                     Player_SetupAction(play, this, Player_Action_8084B1D8, 1);
                     this->av2.actionVar2 =
                         (Play_GetCamera(play, 0)->mode == CAM_MODE_BOWARROWZ) ? 1 : 13;
                     func_8083B010(this);
+                    if (Play_GetCamera(play, 0)->mode == CAM_MODE_BOWARROWZ) {
+                        this->actor.focus.rot.x = aimPitch;
+                        this->actor.focus.rot.y = aimYaw;
+                        if (ABS(BINANG_SUB(aimYaw, this->actor.shape.rot.y)) > 19114) {
+                            this->actor.shape.rot.y = aimYaw;
+                            this->yaw = aimYaw;
+                        }
+                    }
                 }
                 this->stateFlags1 |= PLAYER_STATE1_FIRST_PERSON;
                 Sfx_PlaySfxCentered(NA_SE_SY_CAMERA_ZOOM_UP);
