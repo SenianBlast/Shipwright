@@ -3285,10 +3285,7 @@ s32 func_808359FC(Player* this, PlayState* play) {
             boomerang->moveTo = this->focusActor;
             boomerang->returnTimer = 20;
             this->stateFlags1 |= PLAYER_STATE1_BOOMERANG_THROWN;
-
-            if (!Player_CheckHostileLockOn(this)) {
-                Player_SetParallel(this);
-            }
+            this->stateFlags1 &= ~PLAYER_STATE1_PARALLEL;
 
             this->unk_A73 = 4;
             Player_PlaySfx(this, NA_SE_IT_BOOMERANG_THROW);
@@ -3808,7 +3805,11 @@ void Player_UpdateZTargeting(Player* this, PlayState* play) {
     s32 usingHoldTargeting;
     s32 isTalking;
 
-    if(!aimButtonHeld){
+    if (!aimButtonHeld) {
+        if (this->stateFlags1 & PLAYER_STATE1_BOOMERANG_THROWN) {
+            this->stateFlags1 &= ~PLAYER_STATE1_PARALLEL;
+        }
+
         if (!zButtonHeld) {// If Z is not held, then the player is no longer forced to release lock-on.
         this->stateFlags1 &= ~PLAYER_STATE1_LOCK_ON_FORCED_TO_RELEASE;
     }
@@ -3945,14 +3946,10 @@ void Player_UpdateZTargeting(Player* this, PlayState* play) {
     } else {
         Player_ClearZTargeting(this);
     }
+    } 
+    else {
+        Player_SetParallel(this);
     }
-
-    else{      
-    Player_SetParallel(this);
-}
-    
-
-    
 }
 
 /**
@@ -13061,6 +13058,8 @@ static void Player_UpdateThirdPersonAimMovementAnimation(Player* this, PlayState
 }
 
 void Player_Action_8084B1D8(Player* this, PlayState* play) {
+    s32 boomerangThrown;
+
     if (this->stateFlags1 & PLAYER_STATE1_IN_WATER) {
         func_8084B000(this);
         func_8084AEEC(this, &this->linearVelocity, 0, this->actor.shape.rot.y);
@@ -13078,7 +13077,12 @@ void Player_Action_8084B1D8(Player* this, PlayState* play) {
     if (CVarGetInteger(CVAR_ENHANCEMENT("DpadEquips"), 0) != 0) {
         buttonsToCheck |= BTN_DUP | BTN_DDOWN | BTN_DLEFT | BTN_DRIGHT;
     }
-    if ((this->csAction != 0) || (this->unk_6AD == 0) || (this->unk_6AD >= 4) || Player_UpdateHostileLockOn(this) ||
+    boomerangThrown = (this->stateFlags1 & PLAYER_STATE1_BOOMERANG_THROWN) != 0;
+    if (boomerangThrown) {
+        this->stateFlags1 &= ~PLAYER_STATE1_PARALLEL;
+    }
+    if (boomerangThrown || (this->csAction != 0) || (this->unk_6AD == 0) || (this->unk_6AD >= 4) ||
+        Player_UpdateHostileLockOn(this) ||
         (this->focusActor != NULL) || !func_8083AD4C(play, this) ||
         (((this->unk_6AD == 2) &&
           (CHECK_BTN_ANY(sControlInput->press.button, BTN_A | BTN_B | BTN_R) || Player_FriendlyLockOnOrParallel(this) ||
