@@ -5895,7 +5895,7 @@ s32 func_8083AD4C(PlayState* play, Player* this) {
                 camMode = CAM_MODE_FIRSTPERSON;
                 // #endregion
             } else {
-                camMode = CAM_MODE_BOOMERANG;
+                camMode = CAM_MODE_BOWARROWZ;
             }
         }
     } else {
@@ -11628,7 +11628,7 @@ void Player_UpdateCamAndSeqModes(PlayState* play, Player* this) {
                     camMode = CAM_MODE_TALK;
                 } else if (this->stateFlags1 & PLAYER_STATE1_FRIENDLY_ACTOR_FOCUS) {
                     if (this->stateFlags1 & PLAYER_STATE1_BOOMERANG_THROWN) {
-                        camMode = CAM_MODE_FOLLOWBOOMERANG;
+                        camMode = CAM_MODE_NORMAL;
                     } else {
                         camMode = CAM_MODE_FOLLOWTARGET;
                     }
@@ -11646,11 +11646,11 @@ void Player_UpdateCamAndSeqModes(PlayState* play, Player* this) {
                     if (Play_GetCamera(play, 0)->mode == CAM_MODE_FIRSTPERSON) {
                         camMode = CAM_MODE_NORMAL;
                     } else {
-                        camMode = CAM_MODE_FOLLOWBOOMERANG;
+                        camMode = CAM_MODE_NORMAL;
                     }
                     // #endregion
                 } else {
-                    camMode = CAM_MODE_FOLLOWBOOMERANG;
+                    camMode = CAM_MODE_NORMAL;
                 }
                 Camera_SetParam(Play_GetCamera(play, 0), 8, this->boomerangActor);
             } else if (this->stateFlags1 & (PLAYER_STATE1_HANGING_OFF_LEDGE | PLAYER_STATE1_CLIMBING_LEDGE)) {
