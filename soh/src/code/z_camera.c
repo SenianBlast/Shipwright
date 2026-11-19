@@ -4328,6 +4328,7 @@ s32 Camera_Subj3(Camera* camera) {
     Vec3f* pad2;
     f32 playerHeight;
     bool isThirdPersonWeaponAim;
+    f32 cameraHeight;
 
     Actor_GetFocus(&sp60, &camera->player->actor);
     playerHeight = Player_GetHeight(camera->player);
@@ -4371,9 +4372,12 @@ s32 Camera_Subj3(Camera* camera) {
     sp84.r = subj3->eyeNextDist;
     sp84.yaw = BINANG_ROT180(sp60.rot.y);
     sp84.pitch = sp60.rot.x;
+
+    cameraHeight = (camera->player->stateFlags1 & PLAYER_STATE1_ON_HORSE) ? 1.5f : 1.1f;
+
     if (isThirdPersonWeaponAim) {
         sp98.x = playerPosRot->pos.x + aimCameraOffset.x;
-        sp98.y = playerPosRot->pos.y + (playerHeight / 1.1f);
+        sp98.y = playerPosRot->pos.y + (playerHeight / cameraHeight);
         sp98.z = playerPosRot->pos.z + aimCameraOffset.z;
     } else {
         sp98 = sp60.pos;
@@ -4428,7 +4432,7 @@ s32 Camera_Subj3(Camera* camera) {
         temp_f0_3 = Math_CosS(-sp60.rot.x);
         if (isThirdPersonWeaponAim) {
             at->x = playerPosRot->pos.x + aimCameraOffset.x;
-            at->y = playerPosRot->pos.y + (playerHeight / 1.1f);
+            at->y = playerPosRot->pos.y + (playerHeight / cameraHeight);
             at->z = playerPosRot->pos.z + aimCameraOffset.z;
         } else {
             sp98.x = subj3->atOffset.x;
