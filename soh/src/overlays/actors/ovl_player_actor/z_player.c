@@ -3701,7 +3701,8 @@ void Player_UpdateShapeYaw(Player* this, PlayState* play) {
         }
     } else {
         if ((this->stateFlags1 & PLAYER_STATE1_PARALLEL) && !(this->stateFlags1 & (PLAYER_STATE1_CLIMBING_LADDER | 
-            PLAYER_STATE1_CLIMBING_LEDGE | PLAYER_STATE1_HANGING_OFF_LEDGE | PLAYER_STATE1_ON_HORSE))) {
+            PLAYER_STATE1_CLIMBING_LEDGE | PLAYER_STATE1_HANGING_OFF_LEDGE | PLAYER_STATE1_ON_HORSE))
+             && !(this->stateFlags3 & PLAYER_STATE3_FLYING_WITH_HOOKSHOT)) {
             this->actor.shape.rot.y = Camera_GetCamDirYaw(GET_ACTIVE_CAM(play)); // Rotate to face the camera
         }
     }
@@ -11618,7 +11619,7 @@ void Player_UpdateCamAndSeqModes(PlayState* play, Player* this) {
             Camera_ChangeMode(Play_GetCamera(play, 0), CAM_MODE_NORMAL);
         } else if (!(this->stateFlags1 & PLAYER_STATE1_FIRST_PERSON)) {
             if ((this->actor.parent != NULL) && (this->stateFlags3 & PLAYER_STATE3_FLYING_WITH_HOOKSHOT)) {
-                camMode = CAM_MODE_HOOKSHOT;
+                camMode = CAM_MODE_NORMAL;
                 Camera_SetParam(Play_GetCamera(play, 0), 8, this->actor.parent);
             } else if (Player_Action_8084377C == this->actionFunc) {
                 camMode = CAM_MODE_STILL;
