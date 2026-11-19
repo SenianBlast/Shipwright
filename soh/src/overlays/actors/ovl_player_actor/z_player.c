@@ -3701,7 +3701,7 @@ void Player_UpdateShapeYaw(Player* this, PlayState* play) {
         }
     } else {
         if ((this->stateFlags1 & PLAYER_STATE1_PARALLEL) && !(this->stateFlags1 & (PLAYER_STATE1_CLIMBING_LADDER | 
-            PLAYER_STATE1_CLIMBING_LEDGE | PLAYER_STATE1_HANGING_OFF_LEDGE))) {
+            PLAYER_STATE1_CLIMBING_LEDGE | PLAYER_STATE1_HANGING_OFF_LEDGE | PLAYER_STATE1_ON_HORSE))) {
             this->actor.shape.rot.y = Camera_GetCamDirYaw(GET_ACTIVE_CAM(play)); // Rotate to face the camera
         }
     }
