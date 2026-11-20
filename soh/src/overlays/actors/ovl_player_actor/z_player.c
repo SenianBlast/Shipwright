@@ -5896,7 +5896,9 @@ s32 func_8083AD4C(PlayState* play, Player* this) {
     s32 camMode;
     Camera* camera = Play_GetCamera(play, 0);
 
-    if (this->unk_6AD == 2) {
+    if (play->shootingGalleryStatus != 0) {
+        camMode = CAM_MODE_FIRSTPERSON;
+    } else if (this->unk_6AD == 2) {
         if (func_8002DD6C(this)) {
             camMode = CAM_MODE_BOWARROWZ;
         } else {
