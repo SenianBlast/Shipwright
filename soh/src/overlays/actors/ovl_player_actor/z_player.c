@@ -558,6 +558,19 @@ static f32 sInvWaterSpeedFactor = 1.0f; // Inverse of `sWaterSpeedFactor` (1.0f 
 static u32 sTouchedWallFlags = 0;
 static u32 sConveyorSpeed = 0;
 static s16 sIsFloorConveyor = false;
+static s32 sM2DisabledByFixedCamera = false;
+
+static s32 Player_IsFixedCameraSetting(s16 setting) {
+    return (setting == CAM_SET_PREREND_FIXED) || (setting == CAM_SET_PREREND_PIVOT) ||
+           (setting == CAM_SET_PREREND_SIDE_SCROLL) || (setting == CAM_SET_PIVOT_IN_FRONT) ||
+           (setting == CAM_SET_PIVOT_FROM_SIDE) || (setting == CAM_SET_MARKET_BALCONY) ||
+           (setting == CAM_SET_CHU_BOWLING);
+}
+
+static s32 Player_IsM2ModifierHeld(void) {
+    return !sM2DisabledByFixedCamera && (sControlInput != NULL) &&
+           CHECK_BTN_ALL(sControlInput->cur.button, BTN_CUSTOM_MODIFIER2);
+}
 static s16 sConveyorYaw = 0;
 static f32 sYDistToFloor = 0.0f;
 static s32 sPrevFloorProperty = 0; // floor property from the previous frame
@@ -2118,8 +2131,7 @@ void func_808332F4(Player* this, PlayState* play) {
  * see `sFidgetAnimations`.
  */
 static s32 Player_IsM2CombatIdle(Player* this) {
-    return (sControlInput != NULL) && CHECK_BTN_ALL(sControlInput->cur.button, BTN_CUSTOM_MODIFIER2) &&
-           (this->actor.bgCheckFlags & 1) && (this->linearVelocity == 0.0f);
+    return Player_IsM2ModifierHeld() && (this->actor.bgCheckFlags & 1) && (this->linearVelocity == 0.0f);
 }
 
 LinkAnimationHeader* Player_GetIdleAnim(Player* this) {
@@ -3680,7 +3692,7 @@ s32 Player_SetupWaitForPutAway(PlayState* play, Player* this, AfterPutAwayFunc a
  */
 void Player_UpdateShapeYaw(Player* this, PlayState* play) {
     s16 previousYaw = this->actor.shape.rot.y;
-    s32 isM2Held = (sControlInput != NULL) && CHECK_BTN_ALL(sControlInput->cur.button, BTN_CUSTOM_MODIFIER2);
+    s32 isM2Held = Player_IsM2ModifierHeld();
 
     if (!isM2Held) {
         if (!(this->stateFlags2 & (PLAYER_STATE2_DISABLE_ROTATION_Z_TARGET | PLAYER_STATE2_DISABLE_ROTATION_ALWAYS))) {
@@ -3800,7 +3812,7 @@ s32 func_80836AB8(Player* this, s32 arg1) {
 void Player_UpdateZTargeting(Player* this, PlayState* play) {
     s32 ignoreLeash = false;
     s32 zButtonHeld = CHECK_BTN_ALL(sControlInput->cur.button, BTN_Z);
-    s32 aimButtonHeld = CHECK_BTN_ALL(sControlInput->cur.button, BTN_CUSTOM_MODIFIER2); // button for free aiming
+    s32 aimButtonHeld = Player_IsM2ModifierHeld(); // button for free aiming
     Actor* nextLockOnActor;
     s32 pad;
     s32 usingHoldTargeting;
@@ -8027,7 +8039,7 @@ s32 func_8083FD78(Player* this, f32* arg1, s16* arg2, PlayState* play) {
     s16 sp2E = *arg2 - this->parallelYaw;
     u16 sp2C = ABS(sp2E);
 
-    if ((sControlInput != NULL) && CHECK_BTN_ALL(sControlInput->cur.button, BTN_CUSTOM_MODIFIER2)) {
+    if (Player_IsM2ModifierHeld()) {
         return 0;
     }
 
@@ -8442,8 +8454,8 @@ void Player_Action_Idle(Player* this, PlayState* play) {
     s16 yawTarget;
     s16 yawDiff;
 
-    if (((sControlInput == NULL) || !CHECK_BTN_ALL(sControlInput->cur.button, BTN_CUSTOM_MODIFIER2)) &&
-        !Player_IsZTargeting(this) && (this->skelAnime.animation == func_808334E4(this)) &&
+    if (!Player_IsM2ModifierHeld() && !Player_IsZTargeting(this) &&
+        (this->skelAnime.animation == func_808334E4(this)) &&
         (this->skelAnime.animation != Player_GetIdleAnim(this))) {
         Player_AnimChangeLoopMorph(play, this, Player_GetIdleAnim(this));
     }
@@ -12356,6 +12368,8 @@ void Player_Update(Actor* thisx, PlayState* play) {
     s32 pad;
     Input sp44;
     Actor* dog;
+
+    sM2DisabledByFixedCamera = Player_IsFixedCameraSetting(GET_ACTIVE_CAM(play)->setting);
 
     if (Player_UpdateNoclip(this, play)) {
         if (gSaveContext.dogParams < 0) {
