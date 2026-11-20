@@ -952,17 +952,12 @@ void SohMenu::AddMenuEnhancements() {
                                            "it's in the air."));
     AddWidget(path, "Aim Boomerang in First-Person Mode", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_ENHANCEMENT("BoomerangFirstPerson"))
-        .Callback([](WidgetInfo& info) {
-            if (!CVarGetInteger(CVAR_ENHANCEMENT("BoomerangFirstPerson"), 0)) {
-                CVarSetInteger(CVAR_ENHANCEMENT("BoomerangReticle"), 0);
-            }
-        })
         .Options(CheckboxOptions().Tooltip(
             "Change aiming for the Boomerang from Third-Person to First-Person to see past Link's head."));
     AddWidget(path, "Aiming Reticle for Boomerang", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_ENHANCEMENT("BoomerangReticle"))
-        .PreFunc([](WidgetInfo& info) { info.isHidden = !CVarGetInteger(CVAR_ENHANCEMENT("BoomerangFirstPerson"), 0); })
-        .Options(CheckboxOptions().Tooltip("Aiming with the Boomerang will display a reticle as with the Hookshot."));
+        .Options(
+            CheckboxOptions().Tooltip("Aiming with the Boomerang will display a reticle in both camera modes."));
 
     AddWidget(path, "Magic Spells", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "Better Farore's Wind", WIDGET_CVAR_CHECKBOX)
