@@ -1,3 +1,67 @@
+# Free Strafing Camera Mod for Ship of Harkinian
+
+A custom build of [Ship of Harkinian](https://github.com/HarbourMasters/Shipwright)
+that adds a new playstyle: no Z-targeting required. 
+
+## How it works
+
+Hold **Modifier button 2** to activate Free Strafing Camera (Free third person look must be enabled). While it is held,
+Link always faces the direction the camera is pointing, so you can move, strafe,
+jump, attack and aim freely without locking on to a target.
+Tutorial and showcase [in this reddit post](https://www.reddit.com/r/shipofharkinian/comments/1y1jtlw/introducing_free_strafing_camera_mod_a_new_way_of/)
+
+This build changes some vanilla controls, these changes are hard-coded. **There are no toggles in the SoH menu yet.**
+## Main enhancements
+- **Free Strafing Camera mod**: while holding down M2 button (you can bind this button through the controls settings tab). Regular Z targeting still works , although parallel targeting no longer snaps the camera to the direction of link. Stabbing animations have been replaced for standard forward slashes. You also need to remove the M2 button from the button combination used to reset the game, you can find this on the General settings tab.
+
+- **Jump button on L**: Regular autojump has been disabled. Minimap now toggles with Z+L
+
+- **Third person aiming on all weapons**: Except the shooting gallery minigames. Entering third person aim is instant, unlike the original.
+
+- Holding M2 while third person aiming will open up all of the jumps and hops from z targeting.
+
+## Other enhancements
+
+- Camera while flying with hookshot is not locked in place anymore
+- Biggoron sword no longer rotates Link to the left after every swing
+- Rolls now start at maximum speed
+- The camera is no longer locked after throwing the boomerang, and you can move freely after throwing it.
+- Aiming reticle for boomerang now enabled for third person aiming (through the enhancements tab)
+
+## Status: work in progress
+
+-  Based on SoH from May 17, 2026
+  ([`772fe2bb9`](https://github.com/HarbourMasters/Shipwright/commit/772fe2bb9)).
+- The changes are hard-coded. There are no toggles in the SoH menu yet.
+- Some original lines were removed to make the changes work.
+- Planned: menu toggles that follow SoH's enhancement structure, comments in
+  the code, and a clean port onto current SoH for a pull request.
+
+## A note on AI
+
+The free strafing camera was written by me. Jumping, third-person aiming and the other smaller enhancements were
+made almost entirely with AI. Every step is in the commit history.
+
+## Download
+
+See the [Releases](../../releases) page. You need your own legally obtained
+Ocarina of Time ROM. No ROM or game assets are included.
+
+## Building
+
+This is a fork of Ship of Harkinian. Build it by following the project's
+[BUILDING.md](docs/BUILDING.md). You need your own legally obtained copy of the game.
+No game assets are included.
+
+## Credits
+
+All credit for Ship of Harkinian goes to the HarbourMasters team and its
+contributors. This is an unofficial modification.
+
+---
+
+# Original Ship of Harkinian README
+
 ![Ship of Harkinian](docs/shiptitle.darkmode.png#gh-dark-mode-only)
 ![Ship of Harkinian](docs/shiptitle.lightmode.png#gh-light-mode-only)
 
