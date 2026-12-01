@@ -6452,11 +6452,7 @@ s32 Player_ActionHandler_10(Player* this, PlayState* play) {
                         Player_SetupRoll(this, play);
                     }
                 } else {
-                    if ((Player_GetMeleeWeaponHeld(this) != 0) && Player_CanUpdateItems(this)) {
-                        func_8083BA90(play, this, PLAYER_MWA_JUMPSLASH_START, 5.0f, 5.0f);
-                    } else {
-                        Player_SetupRoll(this, play);
-                    }
+                     Player_SetupRoll(this, play);
                 }
 
                 return 1;
