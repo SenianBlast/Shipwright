@@ -2886,7 +2886,8 @@ s32 func_80834B5C(Player* this, PlayState* play) {
     LinkAnimation_Update(play, &this->upperSkelAnime);
 
     if (!CHECK_BTN_ALL(sControlInput->cur.button, BTN_R) ||
-        (sUseHeldItem && (Player_GetMeleeWeaponHeld(this) != 0))) {
+        (sUseHeldItem && (Player_GetMeleeWeaponHeld(this) != 0) &&
+         (Player_IsZTargeting(this) || Player_IsM2ModifierHeld()))) {
         func_80834894(this);
         return true;
     } else {
@@ -6570,7 +6571,8 @@ s32 Player_ActionHandler_11(Player* this, PlayState* play) {
     f32 frame;
 
     if ((play->shootingGalleryStatus == 0) && (this->currentShield != PLAYER_SHIELD_NONE) &&
-        !(sUseHeldItem && (Player_GetMeleeWeaponHeld(this) != 0)) &&
+        !(sUseHeldItem && (Player_GetMeleeWeaponHeld(this) != 0) &&
+          (Player_IsZTargeting(this) || Player_IsM2ModifierHeld())) &&
         CHECK_BTN_ALL(sControlInput->cur.button, BTN_R) &&
         (Player_IsChildWithHylianShield(this) ||
          (!Player_FriendlyLockOnOrParallel(this) && (this->focusActor == NULL)))) {
@@ -9394,7 +9396,8 @@ void Player_Action_80843188(Player* this, PlayState* play) {
         this->stateFlags1 &= ~PLAYER_STATE1_SHIELDING;
     }
 
-    if (sUseHeldItem && (Player_GetMeleeWeaponHeld(this) != 0) && Player_ActionHandler_7(this, play)) {
+    if ((Player_IsZTargeting(this) || Player_IsM2ModifierHeld()) && sUseHeldItem &&
+        (Player_GetMeleeWeaponHeld(this) != 0) && Player_ActionHandler_7(this, play)) {
         return;
     }
 
@@ -15315,10 +15318,12 @@ void Player_UpdateBunnyEars(Player* this) {
 s32 Player_ActionHandler_7(Player* this, PlayState* play) {
     if (func_8083C6B8(play, this) == 0) {
         if ((func_8083BB20(this) != 0) ||
-            (sUseHeldItem && (Player_GetMeleeWeaponHeld(this) != 0))) {
+            ((Player_IsZTargeting(this) || Player_IsM2ModifierHeld()) && sUseHeldItem &&
+             (Player_GetMeleeWeaponHeld(this) != 0))) {
             s32 sp24 = func_80837818(this);
 
-            if (sUseHeldItem && (func_80834B5C == this->upperActionFunc)) {
+            if ((Player_IsZTargeting(this) || Player_IsM2ModifierHeld()) && sUseHeldItem &&
+                (func_80834B5C == this->upperActionFunc)) {
                 func_80834894(this);
             }
 
