@@ -2654,7 +2654,7 @@ void Player_UpdateItems(Player* this, PlayState* play) {
          !(this->stateFlags1 & PLAYER_STATE1_START_CHANGING_HELD_ITEM)) &&
         ((this->heldItemAction == this->itemAction) || (this->stateFlags1 & PLAYER_STATE1_SHIELDING) ||
          ((func_80834B5C == this->upperActionFunc) &&
-          CHECK_BTN_ALL(sControlInput->press.button, BTN_B) && (Player_GetMeleeWeaponHeld(this) != 0))) &&
+          CHECK_BTN_ALL(sControlInput->press.button, BTN_B))) &&
         (gSaveContext.health != 0) && (play->csCtx.state == CS_STATE_IDLE) && (this->csAction == 0) &&
         (play->shootingGalleryStatus == 0) && (play->activeCamera == MAIN_CAM) &&
         (play->transitionTrigger != TRANS_TRIGGER_START) && (gSaveContext.timerState != TIMER_STATE_STOP)) {
