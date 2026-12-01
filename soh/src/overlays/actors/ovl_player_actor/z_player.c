@@ -2652,7 +2652,9 @@ void Player_UpdateItems(Player* this, PlayState* play) {
     if ((this->actor.category == ACTORCAT_PLAYER) &&
         (CVarGetInteger(CVAR_ENHANCEMENT("QuickPutaway"), 0) ||
          !(this->stateFlags1 & PLAYER_STATE1_START_CHANGING_HELD_ITEM)) &&
-        ((this->heldItemAction == this->itemAction) || (this->stateFlags1 & PLAYER_STATE1_SHIELDING)) &&
+        ((this->heldItemAction == this->itemAction) || (this->stateFlags1 & PLAYER_STATE1_SHIELDING) ||
+         ((func_80834B5C == this->upperActionFunc) &&
+          CHECK_BTN_ALL(sControlInput->press.button, BTN_B) && (Player_GetMeleeWeaponHeld(this) != 0))) &&
         (gSaveContext.health != 0) && (play->csCtx.state == CS_STATE_IDLE) && (this->csAction == 0) &&
         (play->shootingGalleryStatus == 0) && (play->activeCamera == MAIN_CAM) &&
         (play->transitionTrigger != TRANS_TRIGGER_START) && (gSaveContext.timerState != TIMER_STATE_STOP)) {
@@ -2785,7 +2787,8 @@ s32 func_80834758(PlayState* play, Player* this) {
     if (!(this->stateFlags1 & (PLAYER_STATE1_SHIELDING | PLAYER_STATE1_ON_HORSE | PLAYER_STATE1_IN_CUTSCENE)) &&
         (play->shootingGalleryStatus == 0) && (this->heldItemAction == this->itemAction) &&
         (this->currentShield != PLAYER_SHIELD_NONE) && !Player_IsChildWithHylianShield(this) &&
-        Player_IsZTargeting(this) && CHECK_BTN_ALL(sControlInput->cur.button, BTN_R)) {
+        Player_IsZTargeting(this) && CHECK_BTN_ALL(sControlInput->cur.button, BTN_R) &&
+        !(sUseHeldItem && (Player_GetMeleeWeaponHeld(this) != 0))) {
 
         anim = func_808346C4(play, this);
         frame = Animation_GetLastFrame(anim);
@@ -2882,7 +2885,8 @@ s32 Player_UpperAction_ChangeHeldItem(Player* this, PlayState* play) {
 s32 func_80834B5C(Player* this, PlayState* play) {
     LinkAnimation_Update(play, &this->upperSkelAnime);
 
-    if (!CHECK_BTN_ALL(sControlInput->cur.button, BTN_R)) {
+    if (!CHECK_BTN_ALL(sControlInput->cur.button, BTN_R) ||
+        (sUseHeldItem && (Player_GetMeleeWeaponHeld(this) != 0))) {
         func_80834894(this);
         return true;
     } else {
@@ -6566,6 +6570,7 @@ s32 Player_ActionHandler_11(Player* this, PlayState* play) {
     f32 frame;
 
     if ((play->shootingGalleryStatus == 0) && (this->currentShield != PLAYER_SHIELD_NONE) &&
+        !(sUseHeldItem && (Player_GetMeleeWeaponHeld(this) != 0)) &&
         CHECK_BTN_ALL(sControlInput->cur.button, BTN_R) &&
         (Player_IsChildWithHylianShield(this) ||
          (!Player_FriendlyLockOnOrParallel(this) && (this->focusActor == NULL)))) {
@@ -9387,6 +9392,10 @@ void Player_Action_80843188(Player* this, PlayState* play) {
         this->stateFlags1 |= PLAYER_STATE1_SHIELDING;
         Player_UpdateUpperBody(this, play);
         this->stateFlags1 &= ~PLAYER_STATE1_SHIELDING;
+    }
+
+    if (sUseHeldItem && (Player_GetMeleeWeaponHeld(this) != 0) && Player_ActionHandler_7(this, play)) {
+        return;
     }
 
     Player_DecelerateToZero(this);
@@ -15305,8 +15314,13 @@ void Player_UpdateBunnyEars(Player* this) {
 
 s32 Player_ActionHandler_7(Player* this, PlayState* play) {
     if (func_8083C6B8(play, this) == 0) {
-        if (func_8083BB20(this) != 0) {
+        if ((func_8083BB20(this) != 0) ||
+            (sUseHeldItem && (Player_GetMeleeWeaponHeld(this) != 0))) {
             s32 sp24 = func_80837818(this);
+
+            if (sUseHeldItem && (func_80834B5C == this->upperActionFunc)) {
+                func_80834894(this);
+            }
 
             func_80837948(play, this, sp24);
 
