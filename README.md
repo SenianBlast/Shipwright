@@ -15,10 +15,11 @@ This build changes some vanilla controls, these changes are hard-coded. **There 
 - **Free Strafing Camera mod**: while holding down M2 button (you can bind this button through the controls settings tab). Regular Z targeting still works , although parallel targeting no longer snaps the camera to the direction of link. Stabbing animations have been replaced for standard forward slashes. You also need to remove the M2 button from the button combination used to reset the game, you can find this on the General settings tab.
 
 - **Jump button on L**: Regular autojump has been disabled. Minimap now toggles with Z+L
-
 - **Third person aiming on all weapons**: Except the shooting gallery minigames. Entering third person aim is instant, unlike the original.
-
 - Holding M2 while third person aiming will open up all of the jumps and hops from z targeting.
+- Pressing A while Z targeting performs a forward roll instead of a jump slash (jump slash is now dependent on manual jumping)
+- Sword attacks (B) while shielding now lower the shield automatically, and pressing B while shielding attacks or unsheathes the sword
+- You can now manually jump while shielding
 
 ## Other enhancements
 
@@ -30,7 +31,7 @@ This build changes some vanilla controls, these changes are hard-coded. **There 
 
 ## Status: work in progress
 
--  Based on SoH from May 17, 2026
+-  Based on SoH 9.2.3 from May 17, 2026
   ([`772fe2bb9`](https://github.com/HarbourMasters/Shipwright/commit/772fe2bb9)).
 - The changes are hard-coded. There are no toggles in the SoH menu yet.
 - Some original lines were removed to make the changes work.
